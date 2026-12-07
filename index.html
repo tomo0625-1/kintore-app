@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="筋トレ育成MEMO" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#D92534" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23D92534'/%3E%3Ctext x='90' y='118' font-size='92' text-anchor='middle'%3E%F0%9F%92%AA%3C/text%3E%3C/svg%3E" />
+  <title>筋トレ育成MEMO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --crimson: #D92534;
+      --crimson-dark: #B91C2A;
+      --bg-app: #F4F5F7;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E7EB;
+      color: #1F2937;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .app-shell {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Character Animations */
+    @keyframes eggWobble {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      20% { transform: rotate(-6deg) translateY(-3px); }
+      40% { transform: rotate(6deg) translateY(-5px); }
+      60% { transform: rotate(-4deg) translateY(-2px); }
+      80% { transform: rotate(3deg) translateY(0); }
+    }
+    @keyframes chibiBounce {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      45% { transform: translateY(-9px) scale(0.97, 1.04); }
+      55% { transform: translateY(-9px) scale(0.97, 1.04); }
+      90% { transform: translateY(1px) scale(1.04, 0.96); }
+    }
+    @keyframes youthStance {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.025); }
+    }
+    @keyframes adultBoss {
+      0%, 100% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.04, 0.97) translateY(-3px); }
+      65% { transform: scale(0.98, 1.03) translateY(-6px); }
+    }
+    @keyframes awakenedFloat {
+      0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.8)); }
+      50% { transform: translateY(-9px) scale(1.04); filter: drop-shadow(0 0 22px rgba(245, 158, 11, 1)); }
+    }
+    @keyframes weaponSwingL {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-16deg); }
+    }
+    @keyframes weaponSwingR {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(16deg); }
+    }
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    @keyframes orbitSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulseAura {
+      0%, 100% { opacity: 0.45; transform: scale(0.95); }
+      50% { opacity: 0.92; transform: scale(1.08); }
+    }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1) skewX(0deg); }
+      50% { transform: scale(1.08, 1.15) skewX(3deg); }
+    }
+    @keyframes tapJump {
+      0% { transform: scale(1) translateY(0); }
+      30% { transform: scale(1.14, 0.9) translateY(-16px); }
+      60% { transform: scale(0.94, 1.08) translateY(-4px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      20% { opacity: 1; transform: translate(-50%, -18px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -64px) scale(1); }
+    }
+    @keyframes orbFly {
+      0% { opacity: 1; transform: translate(var(--sx), var(--sy)) scale(1); }
+      80% { opacity: 1; transform: translate(0px, 0px) scale(1.2); }
+      100% { opacity: 0; transform: translate(0px, 0px) scale(0.2); }
+    }
+
+    .anim-egg { animation: eggWobble 2.2s ease-in-out infinite; transform-origin: 50% 85%; }
+    .anim-child { animation: chibiBounce 1.8s ease-in-out infinite; transform-origin: 50% 85%; }
+    .anim-youth { animation: youthStance 1.5s ease-in-out infinite; transform-origin: 50% 85%; }
+    .anim-adult { animation: adultBoss 2.0s ease-in-out infinite; transform-origin: 50% 85%; }
+    .anim-awakened { animation: awakenedFloat 2.4s ease-in-out infinite; transform-origin: 50% 50%; }
+    .anim-swing-l { animation: weaponSwingL 1.5s ease-in-out infinite; transform-origin: 34px 66px; }
+    .anim-swing-r { animation: weaponSwingR 1.5s ease-in-out infinite; transform-origin: 86px 66px; }
+    .anim-blink { animation: eyeBlink 3.8s infinite; transform-origin: center; }
+    .anim-orbit { animation: orbitSpin 9s linear infinite; transform-origin: 60px 60px; }
+    .anim-aura { animation: pulseAura 2.2s ease-in-out infinite; transform-origin: 60px 60px; }
+    .anim-flame { animation: flameFlicker 0.9s ease-in-out infinite; transform-origin: 50% 90%; }
+    .anim-tap { animation: tapJump 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important; }
+    .float-text { animation: floatUpFade 1.25s ease-out forwards; }
+    .energy-orb { animation: orbFly 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+    .secret-border {
+      background: linear-gradient(135deg, #FDE047, #F59E0B, #EC4899, #8B5CF6, #FDE047);
+      background-size: 250% 250%;
+      animation: shimmerBg 4s ease infinite;
+    }
+    @keyframes shimmerBg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell flex flex-col">
+    <main id="app-content" class="flex-1 pb-24"></main>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-gray-200 px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+          <span class="text-[10px] font-bold">ホーム</span>
+        </button>
+        <button onclick="switchTab('history')" data-tab="history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span class="text-[10px] font-bold">履歴/分析</span>
+        </button>
+        <button onclick="switchTab('album')" data-tab="album" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all relative">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="text-[10px] font-bold">アルバム</span>
+        </button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="text-[10px] font-bold">設定/管理</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Full-screen Overlay (Workout Log / Exercise Picker) -->
+    <div id="overlay-root" class="hidden fixed inset-0 z-50 flex justify-center bg-black/40 backdrop-blur-[2px]">
+      <div id="overlay-panel" class="w-full max-w-[430px] h-full bg-[#F4F5F7] flex flex-col overflow-hidden shadow-2xl"></div>
+    </div>
+
+    <!-- Modal Root -->
+    <div id="modal-root" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"></div>
+
+    <!-- Hidden File Input for Backup Import -->
+    <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" onchange="handleImportFile(event)" />
+
+    <!-- Toast -->
+    <div id="toast" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-[80] opacity-0 transition-all duration-300 translate-y-[-10px]">
+      <div id="toast-inner" class="bg-gray-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & 31 DRAMATIC-EVOLUTION SPECIES DATA
+    // =========================================================================
+    const STORAGE_KEY = 'muscle_pet_memo_v3_prod';
+
+    const STAGE_THRESHOLDS = {
+      child: 5000,
+      youth: 50000,
+      adult: 100000,
+      awakened: 200000
+    };
+
+    const STAGE_LABELS = {
+      egg: 'タマゴ',
+      child: '子ども',
+      youth: '青年',
+      adult: '大人',
+      awakened: '究極覚醒'
+    };
+
+    const STAGE_ORDER = ['egg', 'child', 'youth', 'adult', 'awakened'];
+
+    const ELEMENT_INFO = {
+      fire:    { label: '炎タイプ', badge: 'bg-orange-100 text-orange-700', icon: '🔥' },
+      water:   { label: '水タイプ', badge: 'bg-sky-100 text-sky-700', icon: '💧' },
+      grass:   { label: '草タイプ', badge: 'bg-emerald-100 text-emerald-700', icon: '🌿' },
+      thunder: { label: '雷タイプ', badge: 'bg-amber-100 text-amber-700', icon: '⚡' },
+      steel:   { label: '鋼タイプ', badge: 'bg-slate-200 text-slate-700', icon: '⚙️' },
+      dark:    { label: '闇タイプ', badge: 'bg-purple-100 text-purple-700', icon: '🌙' },
+      divine:  { label: '神竜タイプ', badge: 'bg-yellow-200 text-amber-900', icon: '👑' }
+    };
+
+    const DEFAULT_CATALOG = {
+      '胸': ['ディップチンアシスト', 'ペクトラルフライ', 'チェストプレス', 'インクラインベンチプレス', 'ケーブルフライ', 'プッシュアップ'],
+      '背中': ['リアデルトフライ', 'シーテッドロウ', 'ラットプルダウン', 'チンニング'],
+      '肩': ['コンバージングショルダープレス', 'サイドレイズ', 'ショルダープレス'],
+      '脚': ['スクワット', 'レッグプレス', 'レッグカール'],
+      '腕': ['トライセプスエクステンション', 'ケーブルカール', 'ケーブルプレスダウン'],
+      'お尻': ['ヒップスラスト'],
+      '腹筋': ['アブドミナル', '上体起こし'],
+      '有酸素運動': ['ウォーキング']
+    };
+
+    const EXERCISE_SUGGESTIONS = {
+      '胸': ['インクラインプレス', 'デクラインプレス', 'スミスベンチプレス', 'ダンベルフライ', 'ワイドチェスト'],
+      '背中': ['デッドリフト', 'ベントオーバーロウ', 'ワンハンドロウ', 'プルオーバー'],
+      '肩': ['フロントレイズ', 'リアレイズ', 'アップライトロウ', 'フェイスプル'],
+      '脚': ['ブルガリアンスクワット', 'レッグエクステンション', 'カーフレイズ', 'ランジ'],
+      '腕': ['ダンベルカール', 'ハンマーカール', 'フレンチプレス', 'ディップス'],
+      'お尻': ['ケーブルキックバック', 'アブダクション', 'ルーマニアンデッドリフト'],
+      '腹筋': ['プランク', 'レッグレイズ', 'ドラゴンフラッグ', 'アブローラー'],
+      '有酸素運動': ['ランニング', 'エアロバイク', 'クロストレーナー', '縄跳び']
+    };
+
+    // 31 Species with Distinct Stage Names & Archetypes (Starters + 27 Evolvers + Secret No.31)
+    const SPECIES_DATA = [
+      // STARTER TRIO (No.01 - No.03)
+      { id: 1, element: 'fire', archetype: 'gorilla', starter: true,
+        names: { child: 'ヒノコング', youth: 'ブレイズファイター', adult: '紅蓮の覇王・マグマコング' },
+        primary: '#F97316', secondary: '#9A3412', belly: '#FEF08A', accent: '#EF4444',
+        desc: '【炎の御三家】尻尾の小さな種火が、進化とともに噴火する火山肩と燃える拳へと変貌する熱血格闘モンスター。' },
+      { id: 2, element: 'water', archetype: 'blade', starter: true,
+        names: { child: 'アワペン', youth: 'フロストブレード', adult: '蒼海の氷神帝・ポセイドペン' },
+        primary: '#0EA5E9', secondary: '#0369A1', belly: '#F8FAFC', accent: '#38BDF8',
+        desc: '【水の御三家】よちよち歩きのヒナから、氷の双剣を操る孤高の剣士を経て、大海を統べる三叉槍の皇帝へ進化する。' },
+      { id: 3, element: 'grass', archetype: 'titan', starter: true,
+        names: { child: 'メブキガメ', youth: 'フォレストキャノン', adult: '世界樹の巨神・ガイアトータス' },
+        primary: '#22C55E', secondary: '#14532D', belly: '#DCFCE7', accent: '#84CC16',
+        desc: '【草の御三家】頭の双葉が木の実砲台へと育ち、最終的には背中に大樹と浮遊岩を従える不動の重戦車へ進化する。' },
+
+      // THUNDER / BEAST / KNIGHT / MECHA / DARK ARCHETYPES (No.04 - No.30)
+      { id: 4, element: 'thunder', archetype: 'wolf',
+        names: { child: 'スパークワン', youth: 'ボルトフェンリル', adult: '天雷の牙王・ライジンウルフ' },
+        primary: '#EAB308', secondary: '#713F12', belly: '#FEF9C3', accent: '#38BDF8',
+        desc: '小さな子犬が雷の刃を纏う疾風の狼戦士へ成長し、背に雷鼓を背負う神獣へと覚醒する。' },
+      { id: 5, element: 'steel', archetype: 'mecha',
+        names: { child: 'ネジロボ', youth: 'サイバーナイト', adult: '超機神・ギガバスター' },
+        primary: '#64748B', secondary: '#1E293B', belly: '#E2E8F0', accent: '#06B6D4',
+        desc: 'ブリキのおもちゃのような小型ロボが、ブースター翼とプラズマ砲を備えた重装甲決戦兵器へ進化。' },
+      { id: 6, element: 'dark', archetype: 'reaper',
+        names: { child: 'カゲボウズ', youth: 'シャドウリーパー', adult: '冥界の魔王・アビスロード' },
+        primary: '#6366F1', secondary: '#1E1B4B', belly: '#E0E7FF', accent: '#EC4899',
+        desc: 'お化けの子どもが漆黒の大鎌を振るう死神となり、6本の悪魔翼と魔眼を持つ魔王へと君臨する。' },
+      { id: 7, element: 'fire', archetype: 'blade',
+        names: { child: 'チビレオ', youth: 'フレアサムライ', adult: '焔の獅子王・ソルブレイド' },
+        primary: '#EF4444', secondary: '#7F1D1D', belly: '#FEF3C7', accent: '#F59E0B',
+        desc: '丸い子ライオンが炎の太刀を携えた剣豪となり、黄金の太陽たてがみを輝かせる百獣の王へ。' },
+      { id: 8, element: 'water', archetype: 'gorilla',
+        names: { child: 'プクザメ', youth: 'タイダルシャーク', adult: '深海の覇王・メガロドン' },
+        primary: '#2563EB', secondary: '#1E3A8A', belly: '#DBEAFE', accent: '#22D3EE',
+        desc: 'ぷくぷくの稚魚が流線型の格闘サメ戦士となり、津波の拳で海を割る深海王へと進化。' },
+      { id: 9, element: 'grass', archetype: 'wolf',
+        names: { child: 'ハネピョン', youth: '疾風のラビナイト', adult: '月光の聖獣・アルテミス' },
+        primary: '#10B981', secondary: '#065F46', belly: '#ECFDF5', accent: '#F472B6',
+        desc: '小さなウサギが脚力を極めた双剣の跳躍戦士へ、さらに光の翼を持つ幻獣へと華麗に進化。' },
+      { id: 10, element: 'steel', archetype: 'titan',
+        names: { child: 'コガネムシ', youth: 'アイアンビートル', adult: '重装甲皇帝・ヘラクレス' },
+        primary: '#B45309', secondary: '#451A03', belly: '#FDE68A', accent: '#FACC15',
+        desc: '小さな幼虫風ビートルが黄金の巨大角とキャノン砲を持つ重装騎士へと大変貌を遂げる。' },
+      { id: 11, element: 'thunder', archetype: 'mecha',
+        names: { child: 'ピコハチ', youth: 'サンダーワスプ', adult: '電磁機神・ヴァルキリー' },
+        primary: '#FACC15', secondary: '#1F2937', belly: '#FEF08A', accent: '#38BDF8',
+        desc: '丸っこいミツバチから高機動レーザー槍の飛行戦士へ、そして超音速の雷神機へと進化。' },
+      { id: 12, element: 'dark', archetype: 'gorilla',
+        names: { child: 'コロパンダ', youth: '陰陽拳士パンダ', adult: '破戒の武神・タイ極王' },
+        primary: '#334155', secondary: '#090D16', belly: '#F8FAFC', accent: '#A855F7',
+        desc: '笹をかじる赤ちゃんパンダが気功波を操る拳法家を経て、天地を揺るがす武神へと覚醒。' },
+      { id: 13, element: 'fire', archetype: 'mecha',
+        names: { child: 'ヒナドリ', youth: 'ブレイズホーク', adult: '不死鳥・フェニックスカイザー' },
+        primary: '#EA580C', secondary: '#7C2D12', belly: '#FFEDD5', accent: '#FACC15',
+        desc: '小さなヒヨコが紅蓮の翼を持つ鳥人戦士となり、聖なる炎で蘇る不死鳥皇帝へ。' },
+      { id: 14, element: 'water', archetype: 'titan',
+        names: { child: 'タコまる', youth: 'クラーケン砲手', adult: '海溝の巨神・リヴァイアサン' },
+        primary: '#EC4899', secondary: '#831843', belly: '#FCE7F3', accent: '#38BDF8',
+        desc: '愛嬌あるミニタコが水流キャノンを撃ち放つ海賊戦士から、海を支配する深海巨神へ。' },
+      { id: 15, element: 'grass', archetype: 'blade',
+        names: { child: 'ケロたま', youth: '忍蛙・ハヤテ', adult: '風魔の忍神・ガマブンタ' },
+        primary: '#16A34A', secondary: '#14532D', belly: '#DCFCE7', accent: '#FACC15',
+        desc: 'おたまじゃくし風のカエルが二刀流の忍者となり、旋風を巻き起こす忍神へと進化。' },
+      { id: 16, element: 'steel', archetype: 'gorilla',
+        names: { child: 'チビサイ', youth: 'アーマーライノ', adult: '超重戦車・ジャガーノート' },
+        primary: '#4B5563', secondary: '#111827', belly: '#D1D5DB', accent: '#EF4444',
+        desc: '子サイが鋼鉄のドリル角とパイルバンカー拳を備えた無敵の突撃戦車へと進化。' },
+      { id: 17, element: 'thunder', archetype: 'wolf',
+        names: { child: 'コンタ', youth: '稲妻の狐剣士', adult: '九尾の雷神・キュウビ' },
+        primary: '#F59E0B', secondary: '#92400E', belly: '#FFFBEB', accent: '#06B6D4',
+        desc: '1本尻尾の子ギツネが妖刀を操る剣士となり、9本の雷尾を広げる神狐へと覚醒。' },
+      { id: 18, element: 'dark', archetype: 'blade',
+        names: { child: 'ミニバット', youth: 'ナイトヴァンパイア', adult: '真祖の夜王・ドラキュラ' },
+        primary: '#7C3AED', secondary: '#2E1065', belly: '#EDE9FE', accent: '#F43F5E',
+        desc: 'ぶら下がりコウモリが紅の細剣を持つ貴公子を経て、月光を背に立つ闇の皇帝へ。' },
+      { id: 19, element: 'fire', archetype: 'titan',
+        names: { child: 'カニっち', youth: 'ボルケーノクラブ', adult: '溶岩の甲殻王・クラブキング' },
+        primary: '#DC2626', secondary: '#7F1D1D', belly: '#FEE2E2', accent: '#F59E0B',
+        desc: '小さなサワガニが灼熱の巨大ハサミと砲台を持つ重装甲キングへと大進化。' },
+      { id: 20, element: 'water', archetype: 'wolf',
+        names: { child: 'ラッコ丸', youth: '水流の剣豪ラッコ', adult: '蒼波の守護神・ワダツミ' },
+        primary: '#0284C7', secondary: '#0C4A6E', belly: '#E0F2FE', accent: '#FACC15',
+        desc: '貝殻を持った可愛いラッコが聖剣を振るう騎士へ、さらに水龍を従える守護神へ。' },
+      { id: 21, element: 'grass', archetype: 'gorilla',
+        names: { child: 'ウッキー', youth: 'ジャングルファイター', adult: '密林の闘神・ソンゴクウ' },
+        primary: '#D97706', secondary: '#78350F', belly: '#FEF3C7', accent: '#22C55E',
+        desc: 'やんちゃな子ザルが如意棒と筋肉を極めた格闘家を経て、黄金の闘神へと進化。' },
+      { id: 22, element: 'steel', archetype: 'blade',
+        names: { child: 'ハリ丸', youth: 'スチールスピア', adult: '白銀の聖騎士・ランスロット' },
+        primary: '#94A3B8', secondary: '#334155', belly: '#F1F5F9', accent: '#3B82F6',
+        desc: '丸いハリネズミが銀の双槍を操る騎士となり、聖なる鎧を纏う円卓の英雄へ。' },
+      { id: 23, element: 'thunder', archetype: 'titan',
+        names: { child: 'ゾウっち', youth: 'サンダーマンモス', adult: '雷帝の巨象・ガネーシャ' },
+        primary: '#3B82F6', secondary: '#1D4ED8', belly: '#DBEAFE', accent: '#FACC15',
+        desc: '鼻を振る子ゾウが雷撃砲を撃つ重装マンモスを経て、大地を轟かせる雷帝へ。' },
+      { id: 24, element: 'dark', archetype: 'mecha',
+        names: { child: 'フクロウ丸', youth: 'シャドウホークアイ', adult: '夜空の機神・ミネルヴァ' },
+        primary: '#4F46E5', secondary: '#1E1B4B', belly: '#E0E7FF', accent: '#38BDF8',
+        desc: '丸いフクロウのヒナが精密レーダー翼を持つ狙撃騎士となり、星屑を纏う機神へ。' },
+      { id: 25, element: 'fire', archetype: 'wolf',
+        names: { child: 'マメシバ', youth: '紅蓮の犬武者', adult: '炎帝の守護獣・コマイン' },
+        primary: '#EA580C', secondary: '#7C2D12', belly: '#FEF3C7', accent: '#EF4444',
+        desc: '愛くるしい豆柴が炎の刀を咥える武者犬となり、神殿を守る灼熱の狛犬神獣へ。' },
+      { id: 26, element: 'water', archetype: 'mecha',
+        names: { child: 'スライムん', youth: 'アクアサイボーグ', adult: '流体機神・オメガゲル' },
+        primary: '#06B6D4', secondary: '#164E63', belly: '#CFFAFE', accent: '#F472B6',
+        desc: 'ぷるぷるのスライムが液体金属スーツを纏い、自由自在に変形する超機神へと進化。' },
+      { id: 27, element: 'grass', archetype: 'reaper',
+        names: { child: 'コアラん', youth: 'リーフハンター', adult: '森羅の精霊王・オベロン' },
+        primary: '#059669', secondary: '#064E3B', belly: '#D1FAE5', accent: '#F59E0B',
+        desc: '木にしがみつく子コアラが蔦の大鎌を操る狩人となり、森の精霊を統べる王へ。' },
+      { id: 28, element: 'steel', archetype: 'wolf',
+        names: { child: 'ポニーん', youth: 'シルバーユニコーン', adult: '聖輝の天馬神・ペガサス' },
+        primary: '#8B5CF6', secondary: '#4C1D95', belly: '#F3E8FF', accent: '#FDE047',
+        desc: '小さなユニコーンが銀角の聖騎士となり、黄金の翼で天を駆ける神馬へと進化。' },
+      { id: 29, element: 'thunder', archetype: 'gorilla',
+        names: { child: 'クマっち', youth: 'サンダーグリズリー', adult: '轟雷の覇王・ベヒモス' },
+        primary: '#B45309', secondary: '#451A03', belly: '#FDE68A', accent: '#FACC15',
+        desc: 'ぬいぐるみのような子グマが雷を纏う巨漢格闘家を経て、山をも砕く雷覇王へ。' },
+      { id: 30, element: 'dark', archetype: 'titan',
+        names: { child: 'カンガ丸', youth: 'シャドウボクサー', adult: '暗黒の無敗王者・チャンピオン' },
+        primary: '#E11D48', secondary: '#4C0519', belly: '#FFE4E6', accent: '#FACC15',
+        desc: 'ポケット付きの可愛い子カンガルーが伝説の拳闘士となり、無敗の覇王へ君臨する。' },
+
+      // SECRET No.31 (200,000 kg Ultimate Awakening!)
+      { id: 31, element: 'divine', archetype: 'dragon', secret: true,
+        names: {
+          child: 'チビドラゴ',
+          youth: '聖竜騎士・ドラグーン',
+          adult: '天空竜神・バハムート',
+          awakened: '創世の超筋神龍・オメガバハムート'
+        },
+        primary: '#FACC15', secondary: '#92400E', belly: '#FEF9C3', accent: '#8B5CF6',
+        desc: '【超希少シークレット】可愛いベビードラゴンから竜騎士、天空竜神を経て、200,000kgの負荷を食らうことで6枚の黄金翼と神聖後光を持つ創世の超筋神龍へと覚醒する！' }
+    ];
+
+    const SPEECH_QUOTES = {
+      egg: ['むずむず…負荷をくれ！', '殻の中でパワーが満ちていく…！', '筋トレの振動を感じるぞ！'],
+      child: ['ナイスバルク！', 'もっと負荷を食べたいな！', 'スクワット最高〜！', '早く強くなりたいな！'],
+      youth: ['進化して武器を手に入れたぜ！', '限界からが本番だ！', '50,000kgの壁を越えたぞ！', '次は最終進化を目指す！'],
+      adult: ['これが俺の最終形態だ！', '重力をねじ伏せろ！', '次のタマゴも待ってるぜ！', 'まさに覇王の肉体！'],
+      awakened: ['我こそは創世の超筋神龍なり！', '200トンの奇跡を見よ！', '宇宙の重力すら羽のように軽い！', 'お前の努力は伝説となった！']
+    };
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & PERSISTENCE (CLEAN PRODUCTION DEFAULT)
+    // =========================================================================
+    let state = null;
+    let ui = {
+      tab: 'home',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      histYear: new Date().getFullYear(),
+      histMonth: new Date().getMonth(),
+      histBodyPart: 'ALL',
+      histMode: 'calendar',
+      histGraphEx: 'ベンチプレス',
+      overlay: null,
+      collapsedEx: {}
+    };
+
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDateKey(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function todayKey() {
+      return formatDateKey(new Date());
+    }
+
+    // Clean initial state for personal production use (Protein Bar OFF, 0 logs)
+    function createCleanState() {
+      // Pick one of the 3 starters (1, 2, or 3) for the very first egg!
+      const starterId = Math.floor(Math.random() * 3) + 1;
+      return {
+        workouts: {},
+        catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
+        pet: {
+          speciesId: starterId,
+          fedVolume: 0,
+          stage: 'egg',
+          bornAt: todayKey()
+        },
+        volumePool: {
+          creditedWorkoutVolume: 0,
+          pendingFeedVolume: 0,
+          totalFedAllTime: 0
+        },
+        album: {},
+        settings: {
+          proteinBarEnabled: false, // OFF by default for real training
+          forceNextSecret: false
+        }
+      };
+    }
+
+    // Optional sample data loader (accessible in Settings if user wants a demo)
+    function createSampleState() {
+      const now = new Date();
+      const workouts = {};
+      const addDaysAgo = (daysAgo, exercises) => {
+        const d = new Date(now);
+        d.setDate(d.getDate() - daysAgo);
+        const key = formatDateKey(d);
+        workouts[key] = {
+          date: key,
+          updatedAt: d.getTime(),
+          exercises: exercises.map((ex, idx) => ({
+            id: `ex_${key}_${idx}`,
+            bodyPart: ex.bodyPart,
+            name: ex.name,
+            sets: ex.sets
+          }))
+        };
+      };
+
+      addDaysAgo(0, [
+        { bodyPart: '背中', name: 'シーテッドロウ', sets: [{ weight: 45, reps: 15 }, { weight: 45, reps: 13 }, { weight: 45, reps: 13 }] },
+        { bodyPart: '背中', name: 'リアデルトフライ', sets: [{ weight: 32, reps: 5 }, { weight: 32, reps: 5 }, { weight: 23, reps: 10 }, { weight: 23, reps: 8 }, { weight: 23, reps: 8 }] },
+        { bodyPart: '背中', name: 'ラットプルダウン', sets: [{ weight: 50, reps: 12 }, { weight: 50, reps: 12 }, { weight: 50, reps: 10 }] },
+        { bodyPart: '肩', name: 'ショルダープレス', sets: [{ weight: 30, reps: 12 }, { weight: 30, reps: 12 }, { weight: 30, reps: 10 }] },
+        { bodyPart: '腕', name: 'ケーブルカール', sets: [{ weight: 22, reps: 12 }, { weight: 22, reps: 12 }, { weight: 22, reps: 11 }] },
+        { bodyPart: '腹筋', name: 'アブドミナル', sets: [{ weight: 34, reps: 14 }] }
+      ]);
+      addDaysAgo(4, [
+        { bodyPart: '胸', name: 'チェストプレス', sets: [{ weight: 60, reps: 12 }, { weight: 60, reps: 10 }, { weight: 55, reps: 10 }] },
+        { bodyPart: '胸', name: 'ペクトラルフライ', sets: [{ weight: 40, reps: 12 }, { weight: 40, reps: 12 }, { weight: 40, reps: 10 }] }
+      ]);
+      addDaysAgo(8, [
+        { bodyPart: '脚', name: 'スクワット', sets: [{ weight: 80, reps: 10 }, { weight: 80, reps: 10 }, { weight: 80, reps: 8 }] },
+        { bodyPart: '脚', name: 'レッグプレス', sets: [{ weight: 120, reps: 12 }, { weight: 120, reps: 12 }, { weight: 120, reps: 10 }] }
+      ]);
+
+      let totalVol = 0;
+      Object.values(workouts).forEach(w => {
+        w.exercises.forEach(ex => ex.sets.forEach(s => { totalVol += (Number(s.weight) || 0) * (Number(s.reps) || 0); }));
+      });
+
+      return {
+        workouts,
+        catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
+        pet: {
+          speciesId: 1,
+          fedVolume: 0,
+          stage: 'egg',
+          bornAt: todayKey()
+        },
+        volumePool: {
+          creditedWorkoutVolume: totalVol,
+          pendingFeedVolume: 6729,
+          totalFedAllTime: 0
+        },
+        album: {},
+        settings: {
+          proteinBarEnabled: true,
+          forceNextSecret: false
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.workouts && parsed.pet) {
+            state = parsed;
+            if (!state.settings) state.settings = { proteinBarEnabled: false, forceNextSecret: false };
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      state = createCleanState();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. WORKOUT CALCULATIONS & VOLUME SYNC
+    // =========================================================================
+    function calcSetVolume(s) {
+      return Math.round((Number(s.weight) || 0) * (Number(s.reps) || 0));
+    }
+
+    function calcDayStats(dayObj) {
+      if (!dayObj || !dayObj.exercises) return { exCount: 0, setCount: 0, repCount: 0, volume: 0 };
+      let setCount = 0, repCount = 0, volume = 0;
+      dayObj.exercises.forEach(ex => {
+        ex.sets.forEach(s => {
+          setCount++;
+          repCount += Number(s.reps) || 0;
+          volume += calcSetVolume(s);
+        });
+      });
+      return { exCount: dayObj.exercises.length, setCount, repCount, volume };
+    }
+
+    function calcRM(weight, reps) {
+      const w = Number(weight) || 0;
+      const r = Number(reps) || 0;
+      if (w <= 0 || r <= 0) return 0;
+      if (r === 1) return w;
+      return Math.round(w * (1 + r / 40) * 100) / 100;
+    }
+
+    function syncWorkoutVolumeToPool() {
+      let totalVol = 0;
+      Object.values(state.workouts).forEach(w => {
+        totalVol += calcDayStats(w).volume;
+      });
+      if (totalVol > state.volumePool.creditedWorkoutVolume) {
+        const delta = totalVol - state.volumePool.creditedWorkoutVolume;
+        state.volumePool.pendingFeedVolume += delta;
+        state.volumePool.creditedWorkoutVolume = totalVol;
+      }
+    }
+
+    function getSummaryStats() {
+      const now = new Date();
+      now.setHours(23, 59, 59, 999);
+      let vol7 = 0, vol28 = 0, volTotal = 0;
+      let totalDays = 0;
+      const weekly = [0, 0, 0, 0, 0, 0];
+
+      Object.entries(state.workouts).forEach(([dateStr, dayObj]) => {
+        const st = calcDayStats(dayObj);
+        if (st.setCount > 0) totalDays++;
+        volTotal += st.volume;
+
+        const d = parseDateKey(dateStr);
+        const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+        if (diffDays >= 0 && diffDays < 7) vol7 += st.volume;
+        if (diffDays >= 0 && diffDays < 28) vol28 += st.volume;
+        const weekIdx = Math.floor(diffDays / 7);
+        if (weekIdx >= 0 && weekIdx < 6) {
+          weekly[weekIdx] += st.volume;
+        }
+      });
+
+      return { vol7, vol28, volTotal, totalDays, weekly };
+    }
+
+    function getElapsedTextForBodyPart(bodyPart) {
+      let latest = null;
+      Object.entries(state.workouts).forEach(([dateStr, dayObj]) => {
+        const hasPart = dayObj.exercises.some(ex => ex.bodyPart === bodyPart && ex.sets.length > 0);
+        if (hasPart) {
+          const ts = dayObj.updatedAt || parseDateKey(dateStr).getTime();
+          if (!latest || ts > latest) latest = ts;
+        }
+      });
+      if (!latest) return '未実施';
+      const diffMs = Date.now() - latest;
+      const hours = Math.floor(diffMs / (1000 * 60 * 60));
+      if (hours < 1) return 'たった今';
+      if (hours < 24) return `${hours}時間前`;
+      const days = Math.floor(hours / 24);
+      const remH = hours % 24;
+      return remH > 0 ? `${days}日${remH}時間前` : `${days}日前`;
+    }
+
+    // =========================================================================
+    // 4. CHARACTER GROWTH, STAGE NAMES & EVOLUTION LOGIC
+    // =========================================================================
+    function getSpecies(id) {
+      return SPECIES_DATA.find(s => s.id === id) || SPECIES_DATA[0];
+    }
+
+    function getDisplayName(sp, stage) {
+      if (stage === 'egg') return 'ふしぎなタマゴ';
+      if (sp.names && sp.names[stage]) return sp.names[stage];
+      if (sp.names && sp.names.adult) return sp.names.adult;
+      return '謎のモンスター';
+    }
+
+    function getStageForVolume(vol, isSecret) {
+      if (isSecret && vol >= STAGE_THRESHOLDS.awakened) return 'awakened';
+      if (vol >= STAGE_THRESHOLDS.adult) return 'adult';
+      if (vol >= STAGE_THRESHOLDS.youth) return 'youth';
+      if (vol >= STAGE_THRESHOLDS.child) return 'child';
+      return 'egg';
+    }
+
+    function getNextThreshold(stage, isSecret) {
+      if (stage === 'egg') return STAGE_THRESHOLDS.child;
+      if (stage === 'child') return STAGE_THRESHOLDS.youth;
+      if (stage === 'youth') return STAGE_THRESHOLDS.adult;
+      if (stage === 'adult' && isSecret) return STAGE_THRESHOLDS.awakened;
+      return null;
+    }
+
+    function getMaxVolumeForSpecies(isSecret) {
+      return isSecret ? STAGE_THRESHOLDS.awakened : STAGE_THRESHOLDS.adult;
+    }
+
+    function registerAlbumProgress(speciesId, newStage, fedDelta) {
+      if (newStage === 'egg') return;
+      if (!state.album[speciesId]) {
+        state.album[speciesId] = {
+          discovered: true,
+          maxStage: newStage,
+          raisedCount: 0,
+          totalFed: 0,
+          completedDates: []
+        };
+      }
+      const entry = state.album[speciesId];
+      entry.discovered = true;
+      if (STAGE_ORDER.indexOf(newStage) > STAGE_ORDER.indexOf(entry.maxStage)) {
+        entry.maxStage = newStage;
+      }
+      entry.totalFed += fedDelta;
+    }
+
+    function feedCharacter() {
+      const pending = state.volumePool.pendingFeedVolume;
+      if (pending <= 0) {
+        showToast('未給餌パワーがありません。筋トレを記録しよう！');
+        return;
+      }
+
+      const pet = state.pet;
+      const sp = getSpecies(pet.speciesId);
+      const maxVol = getMaxVolumeForSpecies(!!sp.secret);
+      const remainingToMax = Math.max(0, maxVol - pet.fedVolume);
+
+      if (remainingToMax <= 0) {
+        showToast('すでに最大まで成長しています！「次の卵を育てる」を押してください');
+        return;
+      }
+
+      const feedAmount = Math.min(pending, remainingToMax);
+      const oldStage = pet.stage;
+
+      pet.fedVolume += feedAmount;
+      state.volumePool.pendingFeedVolume -= feedAmount;
+      state.volumePool.totalFedAllTime += feedAmount;
+
+      const newStage = getStageForVolume(pet.fedVolume, !!sp.secret);
+      pet.stage = newStage;
+
+      if (newStage !== 'egg') {
+        registerAlbumProgress(pet.speciesId, newStage, feedAmount);
+      }
+
+      saveState();
+      spawnFeedEffects(feedAmount);
+
+      setTimeout(() => {
+        renderApp();
+        if (newStage !== oldStage) {
+          openEvolutionModal(sp, oldStage, newStage);
+        }
+      }, 520);
+    }
+
+    function startNextEgg(skipSecretWarning = false) {
+      const pet = state.pet;
+      const sp = getSpecies(pet.speciesId);
+
+      if (sp.secret && pet.stage === 'adult' && !skipSecretWarning) {
+        openConfirmModal(
+          'シークレット覚醒チャンス！',
+          'このシークレット竜は 200,000kg で「創世の超筋神龍」に最終進化します！今すぐ次の卵へ切り替えますか？',
+          '次の卵へ進む',
+          () => startNextEgg(true)
+        );
+        return;
+      }
+
+      if (state.album[pet.speciesId]) {
+        state.album[pet.speciesId].raisedCount = (state.album[pet.speciesId].raisedCount || 0) + 1;
+        state.album[pet.speciesId].completedDates.unshift(todayKey());
+      }
+
+      let nextId;
+      if (state.settings.forceNextSecret) {
+        nextId = 31;
+        state.settings.forceNextSecret = false;
+      } else {
+        const roll = Math.random();
+        if (roll < 0.03) {
+          nextId = 31;
+        } else {
+          nextId = Math.floor(Math.random() * 30) + 1;
+        }
+      }
+
+      state.pet = {
+        speciesId: nextId,
+        fedVolume: 0,
+        stage: 'egg',
+        bornAt: todayKey()
+      };
+
+      saveState();
+      renderApp();
+      showToast(nextId === 31 ? '✨ 謎の黄金に光るタマゴが現れた…！' : '🥚 新しいタマゴがやってきた！');
+    }
+
+    // =========================================================================
+    // 5. DRAMATIC STAGE-EVOLVING SVG RENDERER (CHIBI -> WARRIOR -> TITAN/GOD)
+    // =========================================================================
+    function renderCharacterSVG(speciesId, stage, options = {}) {
+      const sp = getSpecies(speciesId);
+      const size = options.size || 156;
+      const silhouette = !!options.silhouette;
+      const progress = options.progress || 0;
+      const isSecret = !!sp.secret;
+      const p = sp.primary, s = sp.secondary, b = sp.belly, a = sp.accent;
+      const arch = sp.archetype;
+
+      const filterStyle = silhouette ? 'filter: brightness(0) opacity(0.26);' : '';
+
+      // 1) EGG STAGE (Element-themed patterned egg)
+      if (stage === 'egg') {
+        const crackVisible = progress >= 0.6;
+        const elemBadge = sp.element === 'fire'
+          ? `<path d="M60 44 Q68 54 60 66 Q52 54 60 44 Z" fill="${p}"/>`
+          : sp.element === 'water'
+            ? `<path d="M60 44 C66 53 68 62 60 66 C52 62 54 53 60 44 Z" fill="${p}"/>`
+            : sp.element === 'grass'
+              ? `<path d="M60 66 Q48 54 54 44 Q62 50 60 66 Z M60 66 Q72 54 66 44 Q58 50 60 66 Z" fill="${p}"/>`
+              : `<polygon points="60,43 65,54 74,54 66,61 69,70 60,64 51,70 54,61 46,54 55,54" fill="${p}"/>`;
+
+        const secretGlow = isSecret
+          ? `<circle cx="60" cy="64" r="46" fill="url(#secretAura_${speciesId})" class="anim-aura"/>
+             <g class="anim-orbit" opacity="0.85">
+               <circle cx="60" cy="14" r="3.5" fill="#FDE047"/>
+               <circle cx="106" cy="64" r="2.5" fill="#F472B6"/>
+               <circle cx="16" cy="68" r="3" fill="#38BDF8"/>
+             </g>`
+          : '';
+
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 120 120" style="${filterStyle}" class="overflow-visible select-none">
+            <defs>
+              <radialGradient id="secretAura_${speciesId}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FDE047" stop-opacity="0.7"/>
+                <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="106" rx="28" ry="6" fill="rgba(0,0,0,0.12)"/>
+            ${secretGlow}
+            <g class="anim-egg">
+              <path d="M60 22 C82 22 93 52 91 76 C89 94 77 104 60 104 C43 104 31 94 29 76 C27 52 38 22 60 22 Z"
+                fill="${isSecret ? '#FEF08A' : '#FFFBEB'}" stroke="${isSecret ? '#D97706' : p}" stroke-width="3.5"/>
+              <path d="M31 74 Q60 88 89 74 L87 86 Q60 99 33 86 Z" fill="${p}" opacity="0.22"/>
+              ${elemBadge}
+              <ellipse cx="47" cy="37" rx="4" ry="8" transform="rotate(-20 47 37)" fill="white" opacity="0.75"/>
+              ${crackVisible ? `<path d="M42 62 L53 69 L60 60 L69 68 L78 61" fill="none" stroke="#374151" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+            </g>
+          </svg>`;
+      }
+
+      // 2) CHILD STAGE (Cute 1-head-tall baby mascot with distinct species silhouette)
+      if (stage === 'child') {
+        let speciesTop = '';
+        let speciesTail = '';
+        if (arch === 'gorilla') {
+          speciesTop = `<circle cx="34" cy="48" r="8" fill="${p}" stroke="${s}" stroke-width="2"/><circle cx="86" cy="48" r="8" fill="${p}" stroke="${s}" stroke-width="2"/><path d="M56 38 Q60 26 64 38" fill="${a}"/>`;
+          speciesTail = `<path d="M84 84 Q102 82 98 68" fill="none" stroke="${s}" stroke-width="3.5" stroke-linecap="round"/><circle cx="98" cy="65" r="6" fill="#F97316" class="anim-flame"/>`;
+        } else if (arch === 'blade') {
+          speciesTop = `<path d="M46 38 Q60 22 74 38" fill="${a}" stroke="${s}" stroke-width="2"/><polygon points="56,64 64,64 60,71" fill="#F59E0B"/>`;
+          speciesTail = `<path d="M32 68 Q20 62 24 76" fill="${p}" stroke="${s}" stroke-width="2"/><path d="M88 68 Q100 62 96 76" fill="${p}" stroke="${s}" stroke-width="2"/>`;
+        } else if (arch === 'titan') {
+          speciesTop = `<path d="M60 40 Q48 26 42 32 Q50 40 60 40 Z" fill="#22C55E" stroke="#14532D" stroke-width="1.5"/><path d="M60 40 Q72 26 78 32 Q70 40 60 40 Z" fill="#4ADE80" stroke="#14532D" stroke-width="1.5"/>`;
+          speciesTail = `<path d="M30 62 C25 84 95 84 90 62" fill="none" stroke="#92400E" stroke-width="5"/>`;
+        } else if (arch === 'wolf') {
+          speciesTop = `<polygon points="35,46 30,22 48,38" fill="${p}" stroke="${s}" stroke-width="2"/><polygon points="85,46 90,22 72,38" fill="${p}" stroke="${s}" stroke-width="2"/>`;
+          speciesTail = `<path d="M84 82 Q104 72 96 58 Q88 68 82 76" fill="${a}" stroke="${s}" stroke-width="2"/>`;
+        } else if (arch === 'mecha') {
+          speciesTop = `<line x1="60" y1="38" x2="60" y2="23" stroke="${s}" stroke-width="3"/><circle cx="60" cy="21" r="5" fill="${a}"/>`;
+          speciesTail = `<rect x="27" y="58" width="6" height="14" rx="2" fill="${s}"/><rect x="87" y="58" width="6" height="14" rx="2" fill="${s}"/>`;
+        } else if (arch === 'reaper') {
+          speciesTop = `<path d="M40 42 Q60 22 80 42" fill="${s}"/><circle cx="60" cy="30" r="4" fill="${a}"/>`;
+          speciesTail = `<path d="M34 86 L42 96 L50 88 L60 97 L70 88 L78 96 L86 86" fill="${p}"/>`;
+        } else { // Secret baby dragon
+          speciesTop = `<path d="M42 40 Q32 22 46 26" fill="${a}" stroke="${s}" stroke-width="2"/><path d="M78 40 Q88 22 74 26" fill="${a}" stroke="${s}" stroke-width="2"/>`;
+          speciesTail = `<path d="M33 64 Q18 52 24 68 Z" fill="#FEF08A" stroke="${s}" stroke-width="1.5"/><path d="M87 64 Q102 52 96 68 Z" fill="#FEF08A" stroke="${s}" stroke-width="1.5"/>`;
+        }
+
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 120 120" style="${filterStyle}" class="overflow-visible select-none">
+            <ellipse cx="60" cy="104" rx="24" ry="5" fill="rgba(0,0,0,0.12)"/>
+            <g class="anim-child">
+              ${speciesTail}
+              ${speciesTop}
+              <rect x="34" y="40" width="52" height="52" rx="26" fill="${p}" stroke="${s}" stroke-width="3"/>
+              <ellipse cx="60" cy="73" rx="17" ry="14" fill="${b}"/>
+              <g class="anim-blink">
+                <circle cx="48" cy="59" r="4.5" fill="#111827"/>
+                <circle cx="72" cy="59" r="4.5" fill="#111827"/>
+                <circle cx="49.5" cy="57.5" r="1.6" fill="white"/>
+                <circle cx="73.5" cy="57.5" r="1.6" fill="white"/>
+              </g>
+              <ellipse cx="40" cy="65" rx="4" ry="2.2" fill="#FB7185" opacity="0.6"/>
+              <ellipse cx="80" cy="65" rx="4" ry="2.2" fill="#FB7185" opacity="0.6"/>
+              <path d="M55 66 Q60 71 65 66" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+              <ellipse cx="47" cy="94" rx="7" ry="4.5" fill="${s}"/>
+              <ellipse cx="73" cy="94" rx="7" ry="4.5" fill="${s}"/>
+            </g>
+          </svg>`;
+      }
+
+      // 3) YOUTH STAGE (2.5-head-tall Sleek Fighter with Archetype Weapons & Armor!)
+      if (stage === 'youth') {
+        let youthGear = '';
+        if (arch === 'gorilla') {
+          youthGear = `
+            <path d="M22 58 Q10 42 22 36 Q32 46 26 58 Z" fill="#F97316" class="anim-flame"/>
+            <path d="M98 58 Q110 42 98 36 Q88 46 94 58 Z" fill="#F97316" class="anim-flame"/>
+            <circle cx="24" cy="54" r="9" fill="#EA580C" stroke="#7C2D12" stroke-width="2"/>
+            <circle cx="96" cy="54" r="9" fill="#EA580C" stroke="#7C2D12" stroke-width="2"/>`;
+        } else if (arch === 'blade') {
+          youthGear = `
+            <g class="anim-swing-l"><polygon points="22,68 14,24 26,30 28,68" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/></g>
+            <g class="anim-swing-r"><polygon points="98,68 106,24 94,30 92,68" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/></g>
+            <path d="M36 52 L84 52 L78 64 L42 64 Z" fill="${a}" opacity="0.85"/>`;
+        } else if (arch === 'titan') {
+          youthGear = `
+            <rect x="22" y="34" width="12" height="22" rx="4" fill="#78350F" stroke="#451A03" stroke-width="2"/>
+            <rect x="86" y="34" width="12" height="22" rx="4" fill="#78350F" stroke="#451A03" stroke-width="2"/>
+            <circle cx="28" cy="30" r="6" fill="#84CC16"/><circle cx="92" cy="30" r="6" fill="#84CC16"/>`;
+        } else if (arch === 'wolf') {
+          youthGear = `
+            <polygon points="38,32 32,10 50,24" fill="${p}" stroke="${s}" stroke-width="2"/>
+            <polygon points="82,32 88,10 70,24" fill="${p}" stroke="${s}" stroke-width="2"/>
+            <path d="M18 48 L36 42 L26 56 L40 54" fill="none" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/>
+            <path d="M102 48 L84 42 L94 56 L80 54" fill="none" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/>`;
+        } else if (arch === 'mecha') {
+          youthGear = `
+            <polygon points="36,52 14,38 20,66 38,66" fill="${a}" stroke="${s}" stroke-width="2"/>
+            <polygon points="84,52 106,38 100,66 82,66" fill="${a}" stroke="${s}" stroke-width="2"/>
+            <rect x="44" y="31" width="32" height="7" rx="3" fill="#06B6D4"/>`;
+        } else if (arch === 'reaper') {
+          youthGear = `
+            <g class="anim-swing-r">
+              <line x1="94" y1="96" x2="94" y2="18" stroke="#1E1B4B" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M94 18 Q62 12 56 34 Q74 26 94 28 Z" fill="${a}" stroke="#1E1B4B" stroke-width="2"/>
+            </g>`;
+        } else {
+          youthGear = `
+            <path d="M38 52 L16 32 L24 62 Z" fill="#FDE047" stroke="${s}" stroke-width="2"/>
+            <path d="M82 52 L104 32 L96 62 Z" fill="#FDE047" stroke="${s}" stroke-width="2"/>
+            <path d="M44 26 Q34 8 48 16" fill="${a}"/><path d="M76 26 Q86 8 72 16" fill="${a}"/>`;
+        }
+
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 120 120" style="${filterStyle}" class="overflow-visible select-none">
+            <ellipse cx="60" cy="109" rx="28" ry="5.5" fill="rgba(0,0,0,0.14)"/>
+            <g class="anim-youth">
+              ${youthGear}
+              <!-- Lean Athletic Torso -->
+              <path d="M38 52 L82 52 L74 88 L46 88 Z" fill="${p}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M47 57 L73 57 L69 82 L51 82 Z" fill="${b}"/>
+              <line x1="60" y1="60" x2="60" y2="80" stroke="${s}" stroke-width="1.5" opacity="0.4"/>
+              <line x1="52" y1="68" x2="68" y2="68" stroke="${s}" stroke-width="1.5" opacity="0.4"/>
+              <!-- Sharp Head -->
+              <polygon points="42,26 78,26 82,42 60,52 38,42" fill="${p}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M41 31 L79 31" stroke="${a}" stroke-width="4.5"/>
+              <!-- Sharp Eyes -->
+              <g class="anim-blink">
+                <polygon points="46,36 56,39 47,41" fill="#111827"/>
+                <polygon points="74,36 64,39 73,41" fill="#111827"/>
+              </g>
+              <!-- Muscular Arms -->
+              <path d="M38 55 L24 64 L28 50" fill="none" stroke="${p}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M82 55 L96 64 L92 50" fill="none" stroke="${p}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Athletic Legs -->
+              <path d="M46 88 L42 107 L53 107 L56 88 Z" fill="${s}"/>
+              <path d="M74 88 L78 107 L67 107 L64 88 Z" fill="${s}"/>
+            </g>
+          </svg>`;
+      }
+
+      // 4) ADULT STAGE (Imposing Final Evolution — Overlord / Titan / Emperor!)
+      if (stage === 'adult') {
+        let adultBack = '';
+        let adultFront = '';
+        if (arch === 'gorilla') {
+          adultBack = `
+            <path d="M14 54 Q6 24 26 28 Q34 40 28 54 Z" fill="#EF4444" class="anim-flame"/>
+            <path d="M106 54 Q114 24 94 28 Q86 40 92 54 Z" fill="#EF4444" class="anim-flame"/>
+            <polygon points="18,52 28,36 38,52" fill="#451A03"/><polygon points="102,52 92,36 82,52" fill="#451A03"/>`;
+          adultFront = `<circle cx="16" cy="64" r="11" fill="#F97316" stroke="#7C2D12" stroke-width="2.5"/><circle cx="104" cy="64" r="11" fill="#F97316" stroke="#7C2D12" stroke-width="2.5"/>`;
+        } else if (arch === 'blade') {
+          adultBack = `
+            <circle cx="60" cy="54" r="46" fill="none" stroke="#38BDF8" stroke-width="3" stroke-dasharray="14 8" class="anim-orbit"/>
+            <path d="M26 52 L10 96 L110 96 L94 52 Z" fill="#0369A1" opacity="0.85"/>`;
+          adultFront = `
+            <line x1="104" y1="106" x2="104" y2="12" stroke="#FACC15" stroke-width="3.5"/>
+            <polygon points="104,6 97,20 104,16 111,20" fill="#38BDF8" stroke="#0284C7" stroke-width="1.5"/>`;
+        } else if (arch === 'titan') {
+          adultBack = `
+            <path d="M36 44 Q24 14 50 18 Q60 6 70 18 Q96 14 84 44 Z" fill="#16A34A" stroke="#14532D" stroke-width="2.5"/>
+            <polygon points="14,34 22,26 28,36 20,44" fill="#78350F"/><polygon points="106,34 98,26 92,36 100,44" fill="#78350F"/>`;
+          adultFront = `<rect x="34" y="82" width="52" height="10" rx="3" fill="#78350F"/>`;
+        } else if (arch === 'wolf') {
+          adultBack = `
+            <circle cx="60" cy="48" r="44" fill="none" stroke="#FACC15" stroke-width="2.5" stroke-dasharray="6 10" class="anim-orbit"/>
+            <circle cx="24" cy="30" r="7" fill="#FACC15" stroke="#713F12" stroke-width="2"/>
+            <circle cx="96" cy="30" r="7" fill="#FACC15" stroke="#713F12" stroke-width="2"/>`;
+          adultFront = `<path d="M32 52 L16 88 L104 88 L88 52 Z" fill="${a}" opacity="0.7"/>`;
+        } else if (arch === 'mecha') {
+          adultBack = `
+            <polygon points="34,48 4,22 10,64 36,64" fill="#06B6D4" stroke="#0F172A" stroke-width="2.5"/>
+            <polygon points="86,48 116,22 110,64 84,64" fill="#06B6D4" stroke="#0F172A" stroke-width="2.5"/>
+            <polygon points="36,64 12,86 38,82" fill="#38BDF8"/><polygon points="84,64 108,86 82,82" fill="#38BDF8"/>`;
+          adultFront = `<circle cx="60" cy="64" r="7" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/>`;
+        } else if (arch === 'reaper') {
+          adultBack = `
+            <path d="M34 48 Q4 20 8 58 Q20 64 34 60 Z" fill="#312E81" stroke="#EC4899" stroke-width="2"/>
+            <path d="M86 48 Q116 20 112 58 Q100 64 86 60 Z" fill="#312E81" stroke="#EC4899" stroke-width="2"/>
+            <path d="M32 62 Q8 76 18 92 Q28 84 36 74 Z" fill="#4C1D95"/>
+            <path d="M88 62 Q112 76 102 92 Q92 84 84 74 Z" fill="#4C1D95"/>`;
+          adultFront = `<polygon points="48,18 53,8 60,15 67,8 72,18" fill="#EC4899"/>`;
+        } else { // Secret No.31 Adult (100k): 天空竜神・バハムート
+          adultBack = `
+            <path d="M36 48 Q2 14 6 62 Q22 70 36 62 Z" fill="#FACC15" stroke="#92400E" stroke-width="2.5"/>
+            <path d="M84 48 Q118 14 114 62 Q98 70 84 62 Z" fill="#FACC15" stroke="#92400E" stroke-width="2.5"/>
+            <path d="M38 64 Q12 80 22 96 Q32 86 40 76 Z" fill="#A855F7" stroke="#581C87" stroke-width="2"/>
+            <path d="M82 64 Q108 80 98 96 Q88 86 80 76 Z" fill="#A855F7" stroke="#581C87" stroke-width="2"/>`;
+          adultFront = `<polygon points="48,18 54,6 60,14 66,6 72,18" fill="#FACC15" stroke="#92400E" stroke-width="1.5"/>`;
+        }
+
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 120 120" style="${filterStyle}" class="overflow-visible select-none">
+            <defs>
+              <radialGradient id="bossAura_${speciesId}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="${a}" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="${a}" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="55" fill="url(#bossAura_${speciesId})" class="anim-aura"/>
+            <ellipse cx="60" cy="111" rx="36" ry="6.5" fill="rgba(0,0,0,0.18)"/>
+            <g class="anim-adult">
+              ${adultBack}
+              <!-- Colossal V-Taper Armor/Torso -->
+              <path d="M24 46 L96 46 L78 88 L42 88 Z" fill="${p}" stroke="${s}" stroke-width="3" stroke-linejoin="round"/>
+              <!-- Shoulder Pauldrons -->
+              <path d="M18 46 Q28 34 40 48 L32 60 L16 56 Z" fill="${s}"/>
+              <path d="M102 46 Q92 34 80 48 L88 60 L104 56 Z" fill="${s}"/>
+              <!-- Core Chest & 6-Pack -->
+              <path d="M44 52 L76 52 L70 82 L50 82 Z" fill="${b}"/>
+              <line x1="60" y1="52" x2="60" y2="82" stroke="${s}" stroke-width="2" opacity="0.5"/>
+              <line x1="48" y1="63" x2="72" y2="63" stroke="${s}" stroke-width="1.6" opacity="0.5"/>
+              <line x1="49" y1="73" x2="71" y2="73" stroke="${s}" stroke-width="1.6" opacity="0.5"/>
+              <!-- Champion Belt -->
+              <rect x="38" y="83" width="44" height="8" rx="2" fill="#111827"/>
+              <circle cx="60" cy="87" r="5.5" fill="#FACC15"/>
+              <!-- Massive Arms -->
+              <path d="M24 54 L14 72 L24 76" fill="none" stroke="${p}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M96 54 L106 72 L96 76" fill="none" stroke="${p}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Heroic Horned/Crowned Head -->
+              <polygon points="44,20 76,20 80,36 60,46 40,36" fill="${p}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+              <g class="anim-blink">
+                <polygon points="46,30 56,33 47,35" fill="#111827"/>
+                <polygon points="74,30 64,33 73,35" fill="#111827"/>
+              </g>
+              ${adultFront}
+              <!-- Heavy Armored Legs -->
+              <path d="M42 88 L36 109 L52 109 L56 88 Z" fill="${s}"/>
+              <path d="M78 88 L84 109 L68 109 L64 88 Z" fill="${s}"/>
+            </g>
+          </svg>`;
+      }
+
+      // 5) AWAKENED STAGE (Secret No.31 at 200,000 kg — 創世の超筋神龍・オメガバハムート)
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 120 120" style="${filterStyle}" class="overflow-visible select-none">
+          <defs>
+            <radialGradient id="omegaAura" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+              <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="omegaGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FEF9C3"/>
+              <stop offset="45%" stop-color="#FACC15"/>
+              <stop offset="100%" stop-color="#D97706"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="60" fill="url(#omegaAura)" class="anim-aura"/>
+          <g class="anim-orbit">
+            <ellipse cx="60" cy="60" rx="55" ry="18" fill="none" stroke="#FDE047" stroke-width="2" stroke-dasharray="10 6"/>
+            <ellipse cx="60" cy="60" rx="18" ry="55" fill="none" stroke="#C084FC" stroke-width="2" stroke-dasharray="8 8"/>
+            <circle cx="60" cy="5" r="4" fill="#FEF08A"/>
+            <circle cx="115" cy="60" r="4" fill="#38BDF8"/>
+            <circle cx="5" cy="60" r="4" fill="#F472B6"/>
+          </g>
+          <g class="anim-awakened">
+            <!-- 6 Golden Seraph-Dragon Wings -->
+            <path d="M38 44 Q0 6 4 46 Q20 56 36 52 Z" fill="url(#omegaGold)" stroke="#92400E" stroke-width="2"/>
+            <path d="M82 44 Q120 6 116 46 Q100 56 84 52 Z" fill="url(#omegaGold)" stroke="#92400E" stroke-width="2"/>
+            <path d="M36 56 Q2 44 8 76 Q24 78 38 66 Z" fill="#FEF08A" stroke="#B45309" stroke-width="1.8"/>
+            <path d="M84 56 Q118 44 112 76 Q96 78 82 66 Z" fill="#FEF08A" stroke="#B45309" stroke-width="1.8"/>
+            <path d="M40 68 Q14 78 24 100 Q34 90 42 78 Z" fill="#C084FC" stroke="#581C87" stroke-width="1.8"/>
+            <path d="M80 68 Q106 78 96 100 Q86 90 78 78 Z" fill="#C084FC" stroke="#581C87" stroke-width="1.8"/>
+            <!-- Divine Halo -->
+            <ellipse cx="60" cy="10" rx="20" ry="4.5" fill="none" stroke="#FEF08A" stroke-width="3"/>
+            <!-- Dragon Horns -->
+            <path d="M44 24 Q30 4 48 14" fill="#A855F7" stroke="#581C87" stroke-width="2"/>
+            <path d="M76 24 Q90 4 72 14" fill="#A855F7" stroke="#581C87" stroke-width="2"/>
+            <!-- Omega V-Taper Torso -->
+            <path d="M26 44 L94 44 L78 88 L42 88 Z" fill="url(#omegaGold)" stroke="#92400E" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M46 50 L74 50 L69 80 L51 80 Z" fill="#FEF9C3"/>
+            <line x1="60" y1="50" x2="60" y2="80" stroke="#B45309" stroke-width="1.8"/>
+            <line x1="49" y1="62" x2="71" y2="62" stroke="#B45309" stroke-width="1.5"/>
+            <line x1="50" y1="71" x2="70" y2="71" stroke="#B45309" stroke-width="1.5"/>
+            <!-- Flexing God Arms -->
+            <path d="M28 50 Q10 54 16 32" fill="none" stroke="url(#omegaGold)" stroke-width="12" stroke-linecap="round"/>
+            <path d="M92 50 Q110 54 104 32" fill="none" stroke="url(#omegaGold)" stroke-width="12" stroke-linecap="round"/>
+            <!-- Dragon God Head -->
+            <polygon points="44,18 76,18 80,34 60,44 40,34" fill="url(#omegaGold)" stroke="#92400E" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="46,28 56,31 47,33" fill="#38BDF8"/>
+            <polygon points="74,28 64,31 73,33" fill="#38BDF8"/>
+            <!-- Sacred Belt & Greaves -->
+            <rect x="38" y="82" width="44" height="8" rx="3" fill="#581C87"/>
+            <circle cx="60" cy="86" r="5.5" fill="#38BDF8" stroke="#FEF08A" stroke-width="1.5"/>
+            <path d="M42 88 L37 108 L52 108 L56 88 Z" fill="#B45309"/>
+            <path d="M78 88 L83 108 L68 108 L64 88 Z" fill="#B45309"/>
+          </g>
+        </svg>`;
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING — HOME TAB
+    // =========================================================================
+    function renderHome() {
+      const stats = getSummaryStats();
+      const pet = state.pet;
+      const sp = getSpecies(pet.speciesId);
+      const isSecret = !!sp.secret;
+      const elem = ELEMENT_INFO[sp.element] || ELEMENT_INFO.fire;
+      const displayName = getDisplayName(sp, pet.stage);
+      const nextTh = getNextThreshold(pet.stage, isSecret);
+      const maxVol = getMaxVolumeForSpecies(isSecret);
+      const isMaxed = pet.fedVolume >= maxVol;
+      const canGraduate = pet.stage === 'adult' || pet.stage === 'awakened';
+
+      let prevTh = 0;
+      if (pet.stage === 'child') prevTh = STAGE_THRESHOLDS.child;
+      else if (pet.stage === 'youth') prevTh = STAGE_THRESHOLDS.youth;
+      else if (pet.stage === 'adult') prevTh = STAGE_THRESHOLDS.adult;
+      const pct = nextTh ? Math.min(100, Math.max(0, ((pet.fedVolume - prevTh) / (nextTh - prevTh)) * 100)) : 100;
+      const eggPct = pet.stage === 'egg' ? pet.fedVolume / STAGE_THRESHOLDS.child : 0;
+
+      // Calendar Grid
+      const firstDay = new Date(ui.calYear, ui.calMonth, 1);
+      const daysInMonth = new Date(ui.calYear, ui.calMonth + 1, 0).getDate();
+      const startDow = firstDay.getDay();
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const todayStr = todayKey();
+
+      let monthlyArchiveDays = 0;
+      let calCells = '';
+      for (let i = 0; i < startDow; i++) calCells += `<div class="h-6"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${ui.calYear}-${String(ui.calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasWorkout = state.workouts[key] && calcDayStats(state.workouts[key]).setCount > 0;
+        if (hasWorkout) monthlyArchiveDays++;
+        const isToday = key === todayStr;
+        let cls = 'text-white/80 hover:bg-white/15';
+        if (isToday && hasWorkout) cls = 'bg-white text-[#D92534] font-black shadow-sm ring-2 ring-yellow-300';
+        else if (hasWorkout) cls = 'bg-white text-[#D92534] font-extrabold shadow-xs';
+        else if (isToday) cls = 'border border-white text-white font-bold';
+        calCells += `
+          <button onclick="openWorkoutLog('${key}')" class="h-6 w-6 mx-auto rounded-full flex items-center justify-center text-[11px] transition-transform active:scale-90 ${cls}">
+            ${d}
+          </button>`;
+      }
+
+      const maxWeek = Math.max(1, ...stats.weekly);
+      const weekLabels = ['今週', '1週前', '2週前', '3週前', '4週前', '5週前'];
+      const weekBarsHtml = stats.weekly.map((v, idx) => {
+        const wPct = Math.max(4, Math.round((v / maxWeek) * 100));
+        return `
+          <div class="flex items-center gap-1.5 text-[9px]">
+            <span class="w-7 text-right text-white/85 shrink-0">${weekLabels[idx]}</span>
+            <div class="flex-1 h-2 bg-white/15 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${idx === 0 ? 'bg-white' : 'bg-white/60'}" style="width:${wPct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const sortedDates = Object.keys(state.workouts).filter(k => calcDayStats(state.workouts[k]).setCount > 0).sort().reverse();
+      const latestDate = sortedDates[0];
+      let latestPreviewHtml = `<p class="text-xs text-gray-400 text-center py-4">まだ記録がありません。「今日のトレーニング追加」から最初の筋トレを記録しよう！</p>`;
+      if (latestDate) {
+        const dayObj = state.workouts[latestDate];
+        const previewEx = dayObj.exercises.slice(0, 3).map(ex => {
+          const bestRM = Math.max(0, ...ex.sets.map(s => calcRM(s.weight, s.reps)));
+          return `
+            <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-50 text-[#D92534] shrink-0">${ex.bodyPart}</span>
+                <span class="text-xs font-bold text-gray-800 truncate">${ex.name}</span>
+              </div>
+              <span class="text-xs font-bold text-gray-500 shrink-0">RM ${bestRM.toFixed(1)}kg</span>
+            </div>`;
+        }).join('');
+        latestPreviewHtml = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-gray-700">最新のトレーニング (${latestDate.replace(/-/g, '/')})</span>
+            <button onclick="openWorkoutLog('${latestDate}')" class="text-[11px] font-bold text-[#D92534]">詳細を見る →</button>
+          </div>
+          ${previewEx}`;
+      }
+
+      const stageBadgeColor = pet.stage === 'awakened'
+        ? 'bg-gradient-to-r from-yellow-400 via-amber-500 to-purple-600 text-white'
+        : isSecret
+          ? 'bg-amber-400 text-amber-950'
+          : 'bg-red-100 text-[#D92534]';
+
+      const pendingVol = state.volumePool.pendingFeedVolume;
+
+      // Evolution mini roadmap dots
+      const stagesList = isSecret ? ['egg', 'child', 'youth', 'adult', 'awakened'] : ['egg', 'child', 'youth', 'adult'];
+      const curIdx = stagesList.indexOf(pet.stage);
+      const roadmapHtml = stagesList.map((st, idx) => {
+        const done = idx <= curIdx;
+        return `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded ${done ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-400'}">${STAGE_LABELS[st]}</span>`;
+      }).join('<span class="text-gray-300 text-[9px]">›</span>');
+
+      // Optional Protein Bar (Test Feeding Panel) controlled by Settings
+      const proteinBarHtml = state.settings.proteinBarEnabled ? `
+        <div class="mt-3 pt-2.5 border-t border-dashed border-amber-300 bg-amber-50/70 -mx-4 -mb-4 px-4 py-3 rounded-b-[22px]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-black text-amber-900">🍫 プロテインバー（テスト給餌モードON）</span>
+            <button onclick="switchTab('settings')" class="text-[10px] font-bold text-amber-700 underline">設定でOFF</button>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button onclick="debugAddPending(5000)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-amber-950 border border-amber-200 font-bold text-[10px] active:scale-95">+5,000kg</button>
+            <button onclick="debugAddPending(45000)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-amber-950 border border-amber-200 font-bold text-[10px] active:scale-95">+45,000kg</button>
+            <button onclick="debugAddPending(50000)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-amber-950 border border-amber-200 font-bold text-[10px] active:scale-95">+50,000kg</button>
+            <button onclick="debugCycleSpecies()" class="py-1.5 px-1 rounded-lg bg-amber-600 text-white font-bold text-[10px] active:scale-95">🎲 卵変更</button>
+          </div>
+        </div>` : '';
+
+      return `
+        <!-- Top Crimson Header & Dashboard -->
+        <div class="bg-[#D92534] text-white pt-3 pb-4 px-3.5 rounded-b-3xl shadow-md">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base font-black tracking-tight">筋トレ育成MEMO</span>
+              ${state.settings.proteinBarEnabled ? `<span class="text-[9px] bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full font-black">🍫 PRO-BAR</span>` : ''}
+            </div>
+            <button onclick="switchTab('settings')" title="設定・バックアップ" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center active:scale-90">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+          </div>
+
+          <!-- Split Grid: Left Calendar / Right Volume Metrics -->
+          <div class="grid grid-cols-12 gap-2.5 items-stretch">
+            <div class="col-span-7 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <button onclick="shiftHomeMonth(-1)" class="text-white/80 hover:text-white px-1 text-xs font-bold">◀</button>
+                  <span class="text-lg font-black tracking-tight leading-none">${monthNames[ui.calMonth]} ${ui.calYear}</span>
+                  <button onclick="shiftHomeMonth(1)" class="text-white/80 hover:text-white px-1 text-xs font-bold">▶</button>
+                </div>
+                <div class="grid grid-cols-7 text-center text-[8px] font-bold text-white/75 mb-1">
+                  <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+                </div>
+                <div class="grid grid-cols-7 gap-y-0.5 text-center">
+                  ${calCells}
+                </div>
+              </div>
+              <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-white/20">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-[8px] font-bold leading-tight text-white/80">MONTHLY<br/>ARCHIVE</span>
+                  <span class="text-xl font-black leading-none">${monthlyArchiveDays}</span>
+                  <span class="text-[10px] font-bold">days</span>
+                </div>
+                <div class="text-center">
+                  <div class="text-[8px] font-bold text-white/80">TOTAL</div>
+                  <div class="bg-white text-[#D92534] text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs">${stats.totalDays} days</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-5 flex flex-col gap-1.5 justify-between">
+              <div class="border border-white/35 rounded-xl p-2 bg-white/5">
+                <div class="text-[9px] font-bold text-white/85">合計負荷量/7日間</div>
+                <div class="flex items-baseline justify-between mt-0.5">
+                  <span class="text-lg font-black leading-tight">${(stats.vol7 / 1000).toFixed(2)} <span class="text-xs">t</span></span>
+                  <span class="text-[9px] font-bold text-white/85">🚗×${(stats.vol7 / 1500).toFixed(1)}</span>
+                </div>
+                <div class="mt-1.5 space-y-0.5">
+                  ${weekBarsHtml}
+                </div>
+              </div>
+
+              <div class="border border-white/35 rounded-xl p-2 bg-white/5">
+                <div class="text-[9px] font-bold text-white/85">合計負荷量/28日間</div>
+                <div class="flex items-baseline justify-between mt-0.5">
+                  <span class="text-base font-black leading-tight">${(stats.vol28 / 1000).toFixed(2)} <span class="text-xs">t</span></span>
+                  <span class="text-[9px] font-bold text-white/85">🚌×${(stats.vol28 / 15000).toFixed(1)}</span>
+                </div>
+              </div>
+
+              <div class="border border-white/35 rounded-xl p-2 bg-white/5">
+                <div class="text-[9px] font-bold text-white/85">総合計負荷量</div>
+                <div class="flex items-baseline justify-between mt-0.5">
+                  <span class="text-base font-black leading-tight">${(stats.volTotal / 1000).toFixed(2)} <span class="text-xs">t</span></span>
+                  <span class="text-[9px] font-bold text-white/85">🐋×${(stats.volTotal / 150000).toFixed(1)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Action Row -->
+        <div class="px-3.5 mt-3 grid grid-cols-12 gap-2">
+          <button onclick="openWorkoutLog('${todayStr}')" class="col-span-8 bg-[#D92534] hover:bg-[#B91C2A] text-white font-extrabold text-sm py-3 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition-transform active:scale-97">
+            <span class="w-5 h-5 rounded-full border-2 border-white flex items-center justify-center text-xs leading-none">+</span>
+            <span>今日のトレーニング追加</span>
+          </button>
+          <button onclick="switchTab('settings')" class="col-span-4 bg-white border border-[#D92534]/30 text-[#D92534] font-bold text-[11px] py-2 px-2 rounded-2xl shadow-xs flex flex-col items-center justify-center leading-tight active:scale-97">
+            <span>⚙️ 設定/保存</span>
+            <span class="text-[9px] text-gray-500 font-medium">バックアップ</span>
+          </button>
+        </div>
+
+        <!-- Monster Raising Stage Card -->
+        <div class="px-3.5 mt-3">
+          <div class="rounded-3xl p-[2px] shadow-md ${isSecret ? 'secret-border' : 'bg-white border border-gray-200/80'}">
+            <div class="bg-white rounded-[22px] p-4 relative overflow-hidden">
+              <!-- Top Header: No, Element, Stage, Evolution Roadmap -->
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-black text-gray-400">No.${pet.stage === 'egg' ? '??' : String(sp.id).padStart(2, '0')}</span>
+                  ${pet.stage !== 'egg' ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${elem.badge}">${elem.icon} ${elem.label}</span>` : ''}
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${stageBadgeColor}">${STAGE_LABELS[pet.stage]}</span>
+                </div>
+                <button onclick="switchTab('album')" class="text-[11px] font-bold text-gray-500 hover:text-[#D92534] shrink-0">
+                  図鑑 ${Object.keys(state.album).length}/31 ›
+                </button>
+              </div>
+
+              <!-- Monster Name & Evolution Step Pills -->
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h2 class="text-[15px] font-black text-gray-900 truncate">${displayName}</h2>
+                <div class="flex items-center gap-0.5 shrink-0">${roadmapHtml}</div>
+              </div>
+
+              <!-- Interactive Character Arena -->
+              <div id="pet-arena" onclick="tapCharacter()" class="relative h-44 rounded-2xl bg-gradient-to-b from-slate-50 via-red-50/30 to-amber-50/50 border border-gray-100 flex flex-col items-center justify-center cursor-pointer select-none overflow-hidden">
+                <div id="pet-speech" class="mb-1 px-3 py-1 rounded-full bg-white/95 shadow-xs border border-gray-200/80 text-[11px] font-bold text-gray-700 transition-all">
+                  ${SPEECH_QUOTES[pet.stage][0]}
+                </div>
+                <div id="pet-sprite-wrap" class="transition-transform">
+                  ${renderCharacterSVG(pet.speciesId, pet.stage, { size: 136, progress: eggPct })}
+                </div>
+                <div id="fx-layer" class="pointer-events-none absolute inset-0"></div>
+              </div>
+
+              <!-- Growth Progress Bar -->
+              <div class="mt-3">
+                <div class="flex items-center justify-between text-xs font-extrabold mb-1">
+                  <span class="text-gray-600">累計摂取負荷量</span>
+                  <span class="text-gray-900">
+                    ${pet.fedVolume.toLocaleString()} kg
+                    ${nextTh ? `<span class="text-gray-400 font-bold"> / ${nextTh.toLocaleString()} kg</span>` : `<span class="text-amber-600 font-black"> (MAX!)</span>`}
+                  </span>
+                </div>
+                <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden p-0.5 border border-gray-200/70">
+                  <div class="h-full rounded-full transition-all duration-500 ${isSecret ? 'bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600' : 'bg-gradient-to-r from-[#D92534] to-orange-500'}" style="width:${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-bold text-gray-400 mt-1">
+                  <span>${nextTh ? `次の進化まであと ${(nextTh - pet.fedVolume).toLocaleString()} kg` : '完全成長達成！'}</span>
+                  <span>総給餌: ${(state.volumePool.totalFedAllTime / 1000).toFixed(1)} t</span>
+                </div>
+              </div>
+
+              <!-- Feed Power & Next Egg Controls -->
+              <div class="mt-3 space-y-2">
+                <button onclick="feedCharacter()" class="w-full py-3 px-4 rounded-2xl font-black text-sm shadow-md flex items-center justify-between transition-all active:scale-97 ${pendingVol > 0 && !isMaxed ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-[#D92534] text-white' : 'bg-gray-100 text-gray-400'}">
+                  <span class="flex items-center gap-1.5">
+                    <span class="text-base">⚡</span>
+                    <span>負荷量を食べさせる</span>
+                  </span>
+                  <span class="bg-black/20 px-2.5 py-0.5 rounded-full text-xs">
+                    未給餌: ${pendingVol.toLocaleString()} kg
+                  </span>
+                </button>
+
+                ${canGraduate ? `
+                  <button onclick="startNextEgg(false)" class="w-full py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm flex items-center justify-center gap-1.5 transition-transform active:scale-97">
+                    <span>🥚</span>
+                    <span>${isSecret && pet.stage === 'adult' ? 'ここで卒業して次の卵を育てる（200,000kgで究極覚醒も可）' : '次の卵を育てる（図鑑に殿堂入り）'}</span>
+                  </button>` : ''}
+              </div>
+
+              ${proteinBarHtml}
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest Workout Summary Card -->
+        <div class="px-3.5 mt-3">
+          <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-200/70">
+            ${latestPreviewHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function shiftHomeMonth(delta) {
+      ui.calMonth += delta;
+      if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; }
+      if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; }
+      renderApp();
+    }
+
+    function tapCharacter() {
+      const wrap = document.getElementById('pet-sprite-wrap');
+      const speech = document.getElementById('pet-speech');
+      if (!wrap || !speech) return;
+      wrap.classList.remove('anim-tap');
+      void wrap.offsetWidth;
+      wrap.classList.add('anim-tap');
+      const quotes = SPEECH_QUOTES[state.pet.stage];
+      speech.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    function spawnFeedEffects(amount) {
+      const fx = document.getElementById('fx-layer');
+      if (!fx) return;
+      const orbs = [
+        { sx: '-90px', sy: '70px' },
+        { sx: '95px', sy: '65px' },
+        { sx: '-60px', sy: '-55px' },
+        { sx: '75px', sy: '-50px' },
+        { sx: '0px', sy: '80px' }
+      ];
+      orbs.forEach((o, i) => {
+        const el = document.createElement('div');
+        el.className = 'energy-orb absolute left-1/2 top-1/2 w-4 h-4 -ml-2 -mt-2 rounded-full bg-amber-400 shadow-[0_0_12px_#F59E0B]';
+        el.style.setProperty('--sx', o.sx);
+        el.style.setProperty('--sy', o.sy);
+        el.style.animationDelay = `${i * 0.05}s`;
+        fx.appendChild(el);
+      });
+
+      const txt = document.createElement('div');
+      txt.className = 'float-text absolute left-1/2 top-1/3 font-black text-lg text-[#D92534] drop-shadow-[0_2px_4px_rgba(255,255,255,0.95)] whitespace-nowrap';
+      txt.textContent = `+${amount.toLocaleString()} kg!`;
+      fx.appendChild(txt);
+    }
+
+    // Protein Bar Debug Functions
+    function debugAddPending(kg) {
+      state.volumePool.pendingFeedVolume += kg;
+      saveState();
+      renderApp();
+      showToast(`🍫 プロテインバー効果: 未給餌パワー +${kg.toLocaleString()} kg！`);
+    }
+
+    function debugCycleSpecies() {
+      // Cycle through starters (1,2,3), Thunder Wolf (4), Mecha (5), Reaper (6), Secret Dragon (31)
+      const showcaseIds = [1, 2, 3, 4, 5, 6, 31];
+      const curIdx = showcaseIds.indexOf(state.pet.speciesId);
+      const nextId = showcaseIds[(curIdx + 1) % showcaseIds.length];
+      state.pet = {
+        speciesId: nextId,
+        fedVolume: 0,
+        stage: 'egg',
+        bornAt: todayKey()
+      };
+      saveState();
+      renderApp();
+      const sp = getSpecies(nextId);
+      const elem = ELEMENT_INFO[sp.element];
+      showToast(`🥚 卵を変更: ${elem.icon} ${elem.label}（${sp.names.child}系）`);
+    }
+
+    // =========================================================================
+    // 7. UI RENDERING — HISTORY & ANALYTICS TAB
+    // =========================================================================
+    function renderHistory() {
+      const parts = ['ALL', '胸', '背中', '肩', '脚', '腕', 'お尻', '腹筋'];
+      const partTabsHtml = parts.map(pt => {
+        const active = ui.histBodyPart === pt;
+        return `
+          <button onclick="setHistBodyPart('${pt}')" class="px-3.5 py-2 text-xs font-extrabold whitespace-nowrap border-b-2 transition-colors ${active ? 'bg-[#D92534] text-white border-[#D92534] rounded-t-lg' : 'text-gray-600 border-transparent hover:text-[#D92534]'}">
+            ${pt}
+          </button>`;
+      }).join('');
+
+      let bodyHtml = '';
+      if (ui.histMode === 'calendar') {
+        const firstDay = new Date(ui.histYear, ui.histMonth, 1);
+        const daysInMonth = new Date(ui.histYear, ui.histMonth + 1, 0).getDate();
+        const startDow = firstDay.getDay();
+        const dows = ['日', '月', '火', '水', '木', '金', '土'];
+        const todayStr = todayKey();
+
+        let cells = '';
+        for (let i = 0; i < startDow; i++) cells += `<div class="h-11"></div>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = `${ui.histYear}-${String(ui.histMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const dayObj = state.workouts[key];
+          let matched = false;
+          if (dayObj) {
+            if (ui.histBodyPart === 'ALL') {
+              matched = calcDayStats(dayObj).setCount > 0;
+            } else {
+              matched = dayObj.exercises.some(ex => ex.bodyPart === ui.histBodyPart && ex.sets.length > 0);
+            }
+          }
+          const isToday = key === todayStr;
+          let circleCls = 'text-gray-700 hover:bg-gray-100';
+          if (matched) circleCls = 'bg-[#D92534] text-white font-black shadow-sm';
+          else if (isToday) circleCls = 'bg-indigo-600 text-white font-black';
+
+          cells += `
+            <div class="h-11 flex items-center justify-center">
+              <button onclick="openWorkoutLog('${key}')" class="w-9 h-9 rounded-full flex items-center justify-center text-sm transition-transform active:scale-90 ${circleCls}">
+                ${d}
+              </button>
+            </div>`;
+        }
+
+        const prevM = ui.histMonth === 0 ? 12 : ui.histMonth;
+        const nextM = ui.histMonth === 11 ? 1 : ui.histMonth + 2;
+
+        bodyHtml = `
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70">
+            <div class="flex items-center justify-between mb-4">
+              <button onclick="shiftHistMonth(-1)" class="text-xs font-bold text-gray-400 hover:text-gray-700 px-2 py-1">◀ ${prevM}月</button>
+              <span class="text-lg font-black text-[#D92534]">${ui.histYear}年${ui.histMonth + 1}月</span>
+              <button onclick="shiftHistMonth(1)" class="text-xs font-bold text-gray-400 hover:text-gray-700 px-2 py-1">${nextM}月 ▶</button>
+            </div>
+            <div class="grid grid-cols-7 text-center text-xs font-extrabold text-[#D92534] mb-2">
+              ${dows.map(w => `<div>${w}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 text-center">
+              ${cells}
+            </div>
+            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#D92534] inline-block"></span>実施日（タップで編集）</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span>今日</span>
+            </div>
+          </div>`;
+      } else {
+        const allExNames = new Set();
+        Object.values(state.workouts).forEach(w => {
+          w.exercises.forEach(ex => {
+            if (ui.histBodyPart === 'ALL' || ex.bodyPart === ui.histBodyPart) allExNames.add(ex.name);
+          });
+        });
+        const exList = Array.from(allExNames);
+        if (exList.length > 0 && !exList.includes(ui.histGraphEx)) ui.histGraphEx = exList[0];
+
+        const points = [];
+        Object.keys(state.workouts).sort().forEach(dateStr => {
+          const w = state.workouts[dateStr];
+          w.exercises.forEach(ex => {
+            if (ex.name === ui.histGraphEx && ex.sets.length > 0) {
+              const maxRM = Math.max(...ex.sets.map(s => calcRM(s.weight, s.reps)));
+              const vol = ex.sets.reduce((acc, s) => acc + calcSetVolume(s), 0);
+              points.push({ date: dateStr.slice(5).replace('-', '/'), rm: maxRM, vol });
+            }
+          });
+        });
+
+        let svgChart = `<p class="text-xs text-gray-400 text-center py-10">該当する記録データがまだありません</p>`;
+        if (points.length > 0) {
+          const maxRM = Math.max(...points.map(p => p.rm), 10);
+          const minRM = Math.max(0, Math.min(...points.map(p => p.rm)) * 0.85);
+          const W = 320, H = 150, PAD = 24;
+          const coords = points.map((p, i) => {
+            const x = points.length === 1 ? W / 2 : PAD + (i / (points.length - 1)) * (W - PAD * 2);
+            const y = H - PAD - ((p.rm - minRM) / Math.max(1, maxRM - minRM)) * (H - PAD * 2);
+            return { x, y, ...p };
+          });
+          const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+          svgChart = `
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-44 overflow-visible">
+              <line x1="${PAD}" y1="${H - PAD}" x2="${W - PAD}" y2="${H - PAD}" stroke="#E5E7EB" stroke-width="1.5"/>
+              <line x1="${PAD}" y1="${PAD}" x2="${W - PAD}" y2="${PAD}" stroke="#F3F4F6" stroke-dasharray="4 4" stroke-width="1"/>
+              ${coords.length > 1 ? `<polyline fill="none" stroke="#D92534" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>` : ''}
+              ${coords.map(c => `
+                <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#D92534" stroke="white" stroke-width="2"/>
+                <text x="${c.x}" y="${c.y - 9}" text-anchor="middle" font-size="9" font-weight="800" fill="#1F2937">${c.rm.toFixed(1)}kg</text>
+                <text x="${c.x}" y="${H - 6}" text-anchor="middle" font-size="9" font-weight="600" fill="#6B7280">${c.date}</text>
+              `).join('')}
+            </svg>`;
+        }
+
+        bodyHtml = `
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70 space-y-3">
+            <div>
+              <label class="text-[11px] font-bold text-gray-500 block mb-1">分析する種目を選択（推定1RM推移）</label>
+              <select onchange="setHistGraphEx(this.value)" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-extrabold text-gray-800">
+                ${exList.length ? exList.map(n => `<option value="${n}" ${n === ui.histGraphEx ? 'selected' : ''}>${n}</option>`).join('') : '<option>記録なし</option>'}
+              </select>
+            </div>
+            <div class="bg-gray-50/70 rounded-2xl p-2 border border-gray-100">
+              ${svgChart}
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="bg-white border-b border-gray-200 sticky top-0 z-20">
+          <div class="flex overflow-x-auto no-scrollbar px-2 pt-2">
+            ${partTabsHtml}
+          </div>
+        </div>
+        <div class="p-3.5 space-y-3.5">
+          <div class="flex justify-center">
+            <div class="bg-gray-200/80 p-1 rounded-full grid grid-cols-2 w-60">
+              <button onclick="setHistMode('calendar')" class="py-1.5 rounded-full text-xs font-extrabold transition-all ${ui.histMode === 'calendar' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500'}">カレンダー</button>
+              <button onclick="setHistMode('graph')" class="py-1.5 rounded-full text-xs font-extrabold transition-all ${ui.histMode === 'graph' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500'}">グラフ</button>
+            </div>
+          </div>
+          ${bodyHtml}
+        </div>`;
+    }
+
+    function setHistBodyPart(pt) { ui.histBodyPart = pt; renderApp(); }
+    function setHistMode(m) { ui.histMode = m; renderApp(); }
+    function setHistGraphEx(name) { ui.histGraphEx = name; renderApp(); }
+    function shiftHistMonth(delta) {
+      ui.histMonth += delta;
+      if (ui.histMonth < 0) { ui.histMonth = 11; ui.histYear--; }
+      if (ui.histMonth > 11) { ui.histMonth = 0; ui.histYear++; }
+      renderApp();
+    }
+
+    // =========================================================================
+    // 8. UI RENDERING — ALBUM (31 MONSTERS COLLECTION)
+    // =========================================================================
+    function renderAlbum() {
+      const discoveredCount = Object.keys(state.album).length;
+      const cardsHtml = SPECIES_DATA.map(sp => {
+        const entry = state.album[sp.id];
+        const isCurrent = state.pet.speciesId === sp.id;
+        const unlocked = !!entry;
+        const displayStage = unlocked ? entry.maxStage : (isCurrent ? state.pet.stage : 'child');
+        const isSecret = !!sp.secret;
+        const elem = ELEMENT_INFO[sp.element] || ELEMENT_INFO.fire;
+        const cardName = unlocked ? getDisplayName(sp, entry.maxStage) : '？？？';
+
+        return `
+          <button onclick="openAlbumDetail(${sp.id})" class="rounded-2xl p-2 flex flex-col items-center justify-between border transition-transform active:scale-95 relative ${isSecret ? 'bg-gradient-to-b from-amber-50 to-purple-50 border-amber-300' : 'bg-white border-gray-200/80'} shadow-2xs">
+            <div class="w-full flex items-center justify-between text-[9px] font-black">
+              <span class="${isSecret ? 'text-amber-600' : 'text-gray-400'}">${isSecret ? '★SECRET' : `No.${String(sp.id).padStart(2, '0')}`}</span>
+              ${unlocked ? `<span class="px-1.5 py-0.2 rounded bg-red-50 text-[#D92534]">${STAGE_LABELS[entry.maxStage]}</span>` : `<span class="text-gray-400">${elem.icon}</span>`}
+            </div>
+            <div class="my-1">
+              ${renderCharacterSVG(sp.id, unlocked ? displayStage : 'adult', { size: 68, silhouette: !unlocked })}
+            </div>
+            <div class="text-[10px] font-extrabold text-center truncate w-full ${unlocked ? 'text-gray-800' : 'text-gray-400'}">
+              ${cardName}
+            </div>
+          </button>`;
+      }).join('');
+
+      return `
+        <div class="bg-[#D92534] text-white p-4 rounded-b-3xl shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-lg font-black">モンスター図鑑</h1>
+              <p class="text-[11px] text-white/85 font-medium">タップで「子ども→青年→大人」の進化を見比べよう！</p>
+            </div>
+            <div class="bg-white/20 px-3 py-1.5 rounded-2xl text-right">
+              <div class="text-[9px] font-bold text-white/80">発見数</div>
+              <div class="text-base font-black leading-tight">${discoveredCount} <span class="text-xs">/ 31</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="p-3.5">
+          <div class="grid grid-cols-3 gap-2.5">
+            ${cardsHtml}
+          </div>
+        </div>`;
+    }
+
+    function openAlbumDetail(speciesId, previewStage = null) {
+      const sp = getSpecies(speciesId);
+      const entry = state.album[speciesId];
+      const unlocked = !!entry;
+      const isSecret = !!sp.secret;
+      const elem = ELEMENT_INFO[sp.element] || ELEMENT_INFO.fire;
+
+      const stage = previewStage || (unlocked ? entry.maxStage : 'child');
+      const stageTabs = isSecret ? ['child', 'youth', 'adult', 'awakened'] : ['child', 'youth', 'adult'];
+      const curName = unlocked ? getDisplayName(sp, stage) : '未発見のモンスター';
+
+      const tabsHtml = stageTabs.map(st => {
+        const active = st === stage;
+        return `
+          <button onclick="openAlbumDetail(${speciesId}, '${st}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black transition-all ${active ? 'bg-[#D92534] text-white shadow-xs' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}">
+            ${STAGE_LABELS[st]}
+          </button>`;
+      }).join('');
+
+      const modal = document.getElementById('modal-root');
+      modal.classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5 relative animate-[fadeIn_0.2s_ease-out]">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${isSecret ? 'bg-amber-400 text-amber-950' : 'bg-gray-100 text-gray-600'}">
+                ${isSecret ? '★ No.31 SECRET' : `No.${String(sp.id).padStart(2, '0')}`}
+              </span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${elem.badge}">${elem.icon} ${elem.label}</span>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold flex items-center justify-center">✕</button>
+          </div>
+
+          <div class="text-center">
+            <h3 class="text-lg font-black text-gray-900">${curName}</h3>
+            <p class="text-[11px] font-bold text-gray-400 mt-0.5">
+              ${unlocked ? `最高到達: ${STAGE_LABELS[entry.maxStage]} / 育成完了: ${entry.raisedCount || 0}回` : 'タマゴを孵化させると姿が解放されます'}
+            </p>
+          </div>
+
+          <!-- Stage Switcher Tabs -->
+          <div class="grid ${isSecret ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5">
+            ${tabsHtml}
+          </div>
+
+          <div class="bg-gradient-to-b from-slate-50 to-amber-50/60 rounded-2xl py-4 flex flex-col items-center justify-center border border-gray-100">
+            ${renderCharacterSVG(sp.id, stage, { size: 150, silhouette: !unlocked })}
+            <span class="mt-1 text-[10px] font-bold text-gray-500">
+              ${stage === 'child' ? '必要負荷量: 5,000 kg' : stage === 'youth' ? '必要負荷量: 50,000 kg' : stage === 'adult' ? '必要負荷量: 100,000 kg' : '究極覚醒: 200,000 kg'}
+            </span>
+          </div>
+
+          <p class="text-xs text-gray-600 leading-relaxed bg-gray-50 p-3 rounded-2xl">
+            ${unlocked ? sp.desc : '筋トレの負荷量をタマゴに与えて新しい仲間を見つけよう！シークレットは低確率で出現します。'}
+          </p>
+
+          <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-gray-900 text-white font-extrabold text-sm">閉じる</button>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 9. UI RENDERING — SETTINGS, PROTEIN BAR TOGGLE & BACKUP/RESTORE TAB
+    // =========================================================================
+    function renderSettings() {
+      const stats = getSummaryStats();
+      const pbEnabled = !!state.settings.proteinBarEnabled;
+
+      return `
+        <div class="bg-[#D92534] text-white p-4 rounded-b-3xl shadow-md">
+          <h1 class="text-lg font-black">設定・バックアップ・テスト機能</h1>
+          <p class="text-[11px] text-white/85">スマホへのインストール方法・データ保存・プロテインバー切替</p>
+        </div>
+        <div class="p-3.5 space-y-3.5">
+          <!-- 1. Protein Bar (Test Feeding Bar) ON/OFF Toggle -->
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-black text-gray-900">🍫 プロテインバー（テスト給餌バー）</h2>
+                <p class="text-[11px] text-gray-500 mt-0.5 leading-snug">
+                  ONにするとホーム画面に「+5,000kg〜+50,000kg」のテスト給餌パネルを表示します。普段の筋トレ時はOFFがおすすめです。
+                </p>
+              </div>
+              <button onclick="toggleProteinBar()" class="w-14 h-8 rounded-full p-1 transition-colors shrink-0 ${pbEnabled ? 'bg-[#D92534]' : 'bg-gray-300'}">
+                <div class="w-6 h-6 rounded-full bg-white shadow-sm transform transition-transform ${pbEnabled ? 'translate-x-6' : 'translate-x-0'}"></div>
+              </button>
+            </div>
+
+            ${pbEnabled ? `
+              <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-extrabold text-gray-800">👑 次回の卵をシークレット確定</div>
+                  <div class="text-[10px] text-gray-500">No.31（200,000kg究極覚醒竜）を確定出現</div>
+                </div>
+                <button onclick="toggleForceSecret()" class="w-12 h-7 rounded-full p-1 transition-colors ${state.settings.forceNextSecret ? 'bg-amber-500' : 'bg-gray-300'}">
+                  <div class="w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform ${state.settings.forceNextSecret ? 'translate-x-5' : 'translate-x-0'}"></div>
+                </button>
+              </div>` : ''}
+          </div>
+
+          <!-- 2. Backup Export & Import -->
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70 space-y-3">
+            <div>
+              <h2 class="text-sm font-black text-gray-900">💾 データバックアップ・復元</h2>
+              <p class="text-[11px] text-gray-500 mt-0.5 leading-snug">
+                筋トレ記録・育成中のモンスター・図鑑データをJSONファイルとして保存したり、復元したりできます。
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportBackupJson()" class="py-2.5 px-3 rounded-xl bg-gray-900 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-97">
+                <span>⬇️</span><span>ファイル保存</span>
+              </button>
+              <button onclick="triggerImportJson()" class="py-2.5 px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-97">
+                <span>⬆️</span><span>ファイル復元</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. How to Install on Smartphone Home Screen -->
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70 space-y-2">
+            <h2 class="text-sm font-black text-gray-900">📱 スマホのホーム画面に追加して使う方法</h2>
+            <div class="text-xs text-gray-600 space-y-1.5 bg-slate-50 p-3 rounded-2xl leading-relaxed">
+              <p><strong class="text-gray-800">① コードをダウンロード：</strong>右上の「Download / ダウンロード」ボタン（またはコピーして <code class="bg-gray-200 px-1 rounded">index.html</code> に保存）します。</p>
+              <p><strong class="text-gray-800">② 無料公開サービスに置く：</strong>GitHub Pages や Netlify Drop（ドラッグ＆ドロップで即URL発行）にアップロードすると自分専用URLができます。</p>
+              <p><strong class="text-gray-800">③ ホーム画面に追加：</strong>スマホのSafari（共有ボタン→「ホーム画面に追加」）やChrome（「アプリをインストール」）で追加すれば、通常のアプリと同じアイコンから全画面で起動できます！</p>
+            </div>
+          </div>
+
+          <!-- 4. Current Stats & Data Reset / Sample Data -->
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70 space-y-3">
+            <h2 class="text-sm font-black text-gray-900">📊 現在のデータ状況</h2>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-gray-50 p-2.5 rounded-2xl">
+                <div class="text-[10px] font-bold text-gray-400">実施日数</div>
+                <div class="text-base font-black text-gray-800">${stats.totalDays}日</div>
+              </div>
+              <div class="bg-gray-50 p-2.5 rounded-2xl">
+                <div class="text-[10px] font-bold text-gray-400">総負荷量</div>
+                <div class="text-base font-black text-gray-800">${(stats.volTotal / 1000).toFixed(1)}t</div>
+              </div>
+              <div class="bg-gray-50 p-2.5 rounded-2xl">
+                <div class="text-[10px] font-bold text-gray-400">図鑑発見</div>
+                <div class="text-base font-black text-gray-800">${Object.keys(state.album).length}/31</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="loadSampleDemoData()" class="py-2.5 px-3 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs active:scale-97">
+                サンプル記録を入れる
+              </button>
+              <button onclick="resetAllDataClean()" class="py-2.5 px-3 rounded-xl bg-red-50 text-[#D92534] border border-red-200 font-bold text-xs active:scale-97">
+                全データを初期化
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function toggleProteinBar() {
+      state.settings.proteinBarEnabled = !state.settings.proteinBarEnabled;
+      saveState();
+      renderApp();
+      showToast(state.settings.proteinBarEnabled ? '🍫 プロテインバーをONにしました' : 'プロテインバーをOFFにしました');
+    }
+
+    function toggleForceSecret() {
+      state.settings.forceNextSecret = !state.settings.forceNextSecret;
+      saveState();
+      renderApp();
+      showToast(state.settings.forceNextSecret ? '👑 次回の卵をシークレット確定にしました！' : 'シークレット確定を解除しました');
+    }
+
+    function exportBackupJson() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kintore-ikusei-backup-${todayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('💾 バックアップファイルを保存しました！');
+      } catch (e) {
+        showToast('バックアップの書き出しに失敗しました');
+      }
+    }
+
+    function triggerImportJson() {
+      const inp = document.getElementById('import-file-input');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.workouts || !parsed.pet) {
+            showToast('⚠️ 無効なバックアップファイルです');
+            return;
+          }
+          state = parsed;
+          if (!state.settings) state.settings = { proteinBarEnabled: false, forceNextSecret: false };
+          saveState();
+          renderApp();
+          showToast('✅ バックアップからデータを復元しました！');
+        } catch (err) {
+          showToast('⚠️ ファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleDemoData() {
+      openConfirmModal(
+        'サンプルデータ読込',
+        '現在のデータをサンプルの筋トレ記録（プロテインバーON）に置き換えますか？',
+        'サンプルを読み込む',
+        () => {
+          state = createSampleState();
+          saveState();
+          renderApp();
+          showToast('サンプルデータを読み込みました');
+        }
+      );
+    }
+
+    function resetAllDataClean() {
+      openConfirmModal(
+        '全データの初期化',
+        'すべての筋トレ記録・モンスター・図鑑データを消去し、記録ゼロの初期状態に戻しますか？',
+        '初期化する',
+        () => {
+          state = createCleanState();
+          saveState();
+          renderApp();
+          showToast('✨ 記録ゼロの初期状態にリセットしました');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 10. OVERLAY SCREENS: DAILY WORKOUT LOG & EXERCISE PICKER
+    // =========================================================================
+    function openWorkoutLog(dateStr) {
+      if (!state.workouts[dateStr]) {
+        state.workouts[dateStr] = { date: dateStr, updatedAt: Date.now(), exercises: [] };
+      }
+      ui.overlay = { type: 'log', date: dateStr };
+      renderOverlay();
+    }
+
+    function openExercisePicker(dateStr, editMode = false) {
+      ui.overlay = { type: 'picker', date: dateStr, editMode };
+      renderOverlay();
+    }
+
+    function closeOverlay() {
+      ui.overlay = null;
+      document.getElementById('overlay-root').classList.add('hidden');
+      syncWorkoutVolumeToPool();
+      saveState();
+      renderApp();
+    }
+
+    function renderOverlay() {
+      const root = document.getElementById('overlay-root');
+      const panel = document.getElementById('overlay-panel');
+      if (!ui.overlay) {
+        root.classList.add('hidden');
+        return;
+      }
+      root.classList.remove('hidden');
+
+      if (ui.overlay.type === 'log') {
+        const dateStr = ui.overlay.date;
+        const dayObj = state.workouts[dateStr] || { date: dateStr, exercises: [] };
+        const st = calcDayStats(dayObj);
+
+        const exCardsHtml = dayObj.exercises.length === 0
+          ? `<div class="bg-white rounded-3xl p-8 text-center border border-gray-200/70 mt-4">
+              <div class="text-3xl mb-2">🏋️</div>
+              <p class="text-sm font-extrabold text-gray-700">まだ種目が追加されていません</p>
+              <p class="text-xs text-gray-400 mt-1">右下の緑色の「＋」ボタンから種目を選択しよう！</p>
+            </div>`
+          : dayObj.exercises.map((ex, exIdx) => {
+              const collapsed = !!ui.collapsedEx[ex.id];
+              const setsHtml = ex.sets.map((s, sIdx) => {
+                const lbs = ((Number(s.weight) || 0) * 2.20462).toFixed(2);
+                const rm = calcRM(s.weight, s.reps);
+                return `
+                  <div class="grid grid-cols-12 items-center py-2.5 px-3 border-b border-gray-100 text-sm">
+                    <div class="col-span-1 font-extrabold text-gray-700">${sIdx + 1}</div>
+                    <div class="col-span-5 flex items-baseline gap-1">
+                      <input type="number" step="0.5" min="0" value="${s.weight}"
+                        onchange="updateSetVal('${dateStr}', ${exIdx}, ${sIdx}, 'weight', this.value)"
+                        class="w-16 text-right font-black text-base text-gray-900 bg-gray-50 border border-gray-200 rounded-lg px-1.5 py-1 focus:outline-none focus:border-[#D92534]" />
+                      <span class="text-[11px] font-bold text-gray-500">Kg</span>
+                      <span class="text-[9px] text-gray-400 ml-0.5">${lbs}Lbs</span>
+                    </div>
+                    <div class="col-span-3 flex items-baseline justify-center gap-1">
+                      <input type="number" step="1" min="0" value="${s.reps}"
+                        onchange="updateSetVal('${dateStr}', ${exIdx}, ${sIdx}, 'reps', this.value)"
+                        class="w-12 text-center font-black text-base text-gray-900 bg-gray-50 border border-gray-200 rounded-lg px-1 py-1 focus:outline-none focus:border-[#D92534]" />
+                      <span class="text-[11px] font-bold text-gray-500">回</span>
+                    </div>
+                    <div class="col-span-2 text-right text-[11px] font-bold text-gray-500">
+                      ${rm > 0 ? `${rm}Kg` : '-'}
+                    </div>
+                    <div class="col-span-1 flex justify-end">
+                      <button onclick="deleteSet('${dateStr}', ${exIdx}, ${sIdx})" class="text-gray-400 hover:text-red-600 p-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                      </button>
+                    </div>
+                  </div>`;
+              }).join('');
+
+              return `
+                <div class="bg-white rounded-2xl overflow-hidden shadow-xs border border-gray-200/80 mb-3">
+                  <div class="bg-[#D92534] text-white px-3.5 py-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-bold shrink-0">${ex.bodyPart}</span>
+                      <span class="font-extrabold text-sm truncate">${ex.name}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button onclick="removeExerciseFromDay('${dateStr}', ${exIdx})" class="text-white/75 hover:text-white text-xs px-1.5 py-0.5 rounded bg-black/15">削除</button>
+                      <button onclick="toggleCollapseEx('${ex.id}')" class="text-white font-bold text-xs px-1">${collapsed ? '▼' : '▲'}</button>
+                    </div>
+                  </div>
+                  ${collapsed ? '' : `
+                    <div class="grid grid-cols-12 px-3 py-1.5 bg-gray-50 border-b border-gray-100 text-[10px] font-bold text-gray-400">
+                      <div class="col-span-1">セット</div>
+                      <div class="col-span-5 text-center">重さ</div>
+                      <div class="col-span-3 text-center">回数</div>
+                      <div class="col-span-2 text-right">RM</div>
+                      <div class="col-span-1"></div>
+                    </div>
+                    ${setsHtml}
+                    <div class="p-2 flex justify-center bg-gray-50/50">
+                      <button onclick="addSetToExercise('${dateStr}', ${exIdx})" class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-600 font-black text-lg flex items-center justify-center active:scale-90">+</button>
+                    </div>
+                  `}
+                </div>`;
+            }).join('');
+
+        panel.innerHTML = `
+          <div class="bg-[#D92534] text-white px-4 pt-3 pb-4 shrink-0 shadow-md">
+            <div class="flex items-center justify-between mb-3">
+              <button onclick="closeOverlay()" class="w-14 h-9 rounded-full bg-white/25 flex items-center justify-center font-black text-lg active:scale-90">‹</button>
+              <span class="text-lg font-black tracking-tight">${dateStr.replace(/-/g, '/')}</span>
+              <button onclick="openExercisePicker('${dateStr}', false)" class="text-xs font-extrabold bg-white/20 px-3 py-1.5 rounded-full">+ 種目</button>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="border border-white/45 rounded-xl py-1.5 px-1 bg-white/5">
+                <div class="text-[9px] font-bold text-white/85">合計種目数</div>
+                <div class="text-base font-black mt-0.5">${st.exCount}</div>
+              </div>
+              <div class="border border-white/45 rounded-xl py-1.5 px-1 bg-white/5">
+                <div class="text-[9px] font-bold text-white/85">合計セット数</div>
+                <div class="text-base font-black mt-0.5">${st.setCount}</div>
+              </div>
+              <div class="border border-white/45 rounded-xl py-1.5 px-1 bg-white/5">
+                <div class="text-[9px] font-bold text-white/85">合計レップ数</div>
+                <div class="text-base font-black mt-0.5">${st.repCount}</div>
+              </div>
+              <div class="border border-white/45 rounded-xl py-1.5 px-1 bg-white/5">
+                <div class="text-[9px] font-bold text-white/85">合計負荷量</div>
+                <div class="text-base font-black mt-0.5">${st.volume.toLocaleString()}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-3.5 pb-24">
+            ${exCardsHtml}
+          </div>
+
+          <button onclick="openExercisePicker('${dateStr}', false)" class="fixed bottom-6 right-5 w-14 h-14 rounded-full bg-[#22C55E] hover:bg-green-600 text-white shadow-xl flex items-center justify-center text-3xl font-light active:scale-90 z-50">
+            +
+          </button>`;
+        return;
+      }
+
+      if (ui.overlay.type === 'picker') {
+        const { date, editMode } = ui.overlay;
+        const bodyParts = Object.keys(state.catalog);
+
+        const sectionsHtml = bodyParts.map(bp => {
+          const elapsed = getElapsedTextForBodyPart(bp);
+          const list = state.catalog[bp] || [];
+          const itemsHtml = list.map((exName, idx) => {
+            if (editMode) {
+              return `
+                <div class="flex items-center justify-between px-3.5 py-3 border-b border-gray-100 bg-white">
+                  <div class="flex items-center gap-3">
+                    <button onclick="deleteCatalogExercise('${bp}', ${idx})" class="w-6 h-6 rounded-full bg-[#D92534] text-white font-black text-sm flex items-center justify-center">−</button>
+                    <span class="text-sm font-bold text-gray-800">${exName}</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button onclick="moveCatalogExercise('${bp}', ${idx}, -1)" class="px-2 py-1 text-xs bg-gray-100 rounded text-gray-600">↑</button>
+                    <button onclick="moveCatalogExercise('${bp}', ${idx}, 1)" class="px-2 py-1 text-xs bg-gray-100 rounded text-gray-600">↓</button>
+                  </div>
+                </div>`;
+            }
+            return `
+              <button onclick="selectExerciseForDay('${date}', '${bp}', '${exName}')" class="w-full text-left flex items-center justify-between px-4 py-3.5 border-b border-gray-100 bg-white hover:bg-red-50/40 active:bg-red-50">
+                <span class="text-sm font-bold text-gray-800">${exName}</span>
+                <span class="text-xs font-bold text-[#D92534]">追加 ＋</span>
+              </button>`;
+          }).join('');
+
+          return `
+            <div class="rounded-2xl overflow-hidden shadow-xs border border-gray-200/80 mb-4 bg-white">
+              <div class="bg-[#D92534] text-white px-4 py-2 flex items-center justify-between">
+                <span class="text-xs font-black">${bp} <span class="font-medium text-white/85">- ${elapsed}</span></span>
+              </div>
+              <div>${itemsHtml}</div>
+              <div class="px-4 py-2.5 bg-gray-50 flex items-center justify-between">
+                <button onclick="openAddCustomExerciseModal('${bp}')" class="text-xs font-bold text-gray-500 hover:text-[#D92534]">種目を追加</button>
+                <span class="text-[11px] font-bold text-gray-400">全${list.length}種目</span>
+              </div>
+            </div>`;
+        }).join('');
+
+        panel.innerHTML = `
+          <div class="bg-[#D92534] text-white px-4 py-3 flex items-center justify-between shrink-0 shadow-md">
+            <button onclick="openWorkoutLog('${date}')" class="w-12 h-9 rounded-full bg-white/25 flex items-center justify-center font-black text-lg active:scale-90">‹</button>
+            <span class="text-base font-black">種目を選択</span>
+            <button onclick="openExercisePicker('${date}', ${!editMode})" class="px-4 py-1.5 rounded-full bg-white/25 text-xs font-extrabold active:scale-90">
+              ${editMode ? 'End' : 'Edit'}
+            </button>
+          </div>
+          <div class="px-3.5 pt-3 pb-1 flex justify-end shrink-0">
+            <button onclick="openAddCustomExerciseModal('胸')" class="px-4 py-1.5 rounded-full bg-white border border-[#D92534] text-[#D92534] text-xs font-extrabold shadow-2xs active:scale-95">
+              部位・種目を追加
+            </button>
+          </div>
+          <div class="flex-1 overflow-y-auto p-3.5 pb-16">
+            ${sectionsHtml}
+          </div>`;
+      }
+    }
+
+    function toggleCollapseEx(exId) {
+      ui.collapsedEx[exId] = !ui.collapsedEx[exId];
+      renderOverlay();
+    }
+
+    function updateSetVal(dateStr, exIdx, sIdx, field, val) {
+      const num = Math.max(0, Number(val) || 0);
+      const dayObj = state.workouts[dateStr];
+      if (!dayObj || !dayObj.exercises[exIdx]) return;
+      dayObj.exercises[exIdx].sets[sIdx][field] = num;
+      dayObj.updatedAt = Date.now();
+      syncWorkoutVolumeToPool();
+      saveState();
+      renderOverlay();
+    }
+
+    function addSetToExercise(dateStr, exIdx) {
+      const dayObj = state.workouts[dateStr];
+      if (!dayObj || !dayObj.exercises[exIdx]) return;
+      const sets = dayObj.exercises[exIdx].sets;
+      const prev = sets[sets.length - 1] || { weight: 20, reps: 10 };
+      sets.push({ weight: prev.weight, reps: prev.reps });
+      dayObj.updatedAt = Date.now();
+      syncWorkoutVolumeToPool();
+      saveState();
+      renderOverlay();
+    }
+
+    function deleteSet(dateStr, exIdx, sIdx) {
+      const dayObj = state.workouts[dateStr];
+      if (!dayObj || !dayObj.exercises[exIdx]) return;
+      dayObj.exercises[exIdx].sets.splice(sIdx, 1);
+      dayObj.updatedAt = Date.now();
+      saveState();
+      renderOverlay();
+    }
+
+    function removeExerciseFromDay(dateStr, exIdx) {
+      const dayObj = state.workouts[dateStr];
+      if (!dayObj) return;
+      dayObj.exercises.splice(exIdx, 1);
+      saveState();
+      renderOverlay();
+    }
+
+    function selectExerciseForDay(dateStr, bodyPart, exName) {
+      if (!state.workouts[dateStr]) {
+        state.workouts[dateStr] = { date: dateStr, updatedAt: Date.now(), exercises: [] };
+      }
+      let defaultW = 20, defaultR = 10;
+      const pastDates = Object.keys(state.workouts).sort().reverse();
+      for (const d of pastDates) {
+        const found = state.workouts[d].exercises.find(e => e.name === exName && e.sets.length > 0);
+        if (found) {
+          defaultW = found.sets[0].weight;
+          defaultR = found.sets[0].reps;
+          break;
+        }
+      }
+      state.workouts[dateStr].exercises.push({
+        id: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        bodyPart,
+        name: exName,
+        sets: [{ weight: defaultW, reps: defaultR }]
+      });
+      state.workouts[dateStr].updatedAt = Date.now();
+      syncWorkoutVolumeToPool();
+      saveState();
+      openWorkoutLog(dateStr);
+      showToast(`「${exName}」を追加しました！`);
+    }
+
+    function deleteCatalogExercise(bp, idx) {
+      state.catalog[bp].splice(idx, 1);
+      saveState();
+      renderOverlay();
+    }
+
+    function moveCatalogExercise(bp, idx, dir) {
+      const arr = state.catalog[bp];
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      saveState();
+      renderOverlay();
+    }
+
+    function openAddCustomExerciseModal(defaultBodyPart) {
+      const candidates = EXERCISE_SUGGESTIONS[defaultBodyPart] || ['プレス', 'フライ', 'ロウ', 'カール'];
+      const modal = document.getElementById('modal-root');
+      modal.classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
+          <div class="bg-[#D92534] text-white px-4 py-3 flex items-center justify-between">
+            <button onclick="closeModal()" class="text-sm font-bold">キャンセル</button>
+            <span class="text-sm font-black">部位・種目を追加</span>
+            <button onclick="saveCustomExercise()" class="text-sm font-black bg-white/20 px-3 py-1 rounded-full">保存</button>
+          </div>
+          <div class="p-4 space-y-3 bg-[#F4F5F7]">
+            <div>
+              <label class="text-xs font-bold text-gray-600 block mb-1">部位</label>
+              <input id="custom-bp-input" type="text" value="${defaultBodyPart}" class="w-full bg-white rounded-xl px-3.5 py-2.5 text-sm font-extrabold border border-gray-200 focus:outline-none focus:border-[#D92534]" />
+              <p class="text-[10px] text-gray-400 mt-1">別の部位を選ぶか、新しい部位名を入力できます</p>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-gray-600 block mb-1">種目</label>
+              <input id="custom-ex-input" type="text" placeholder="例：インクラインベンチプレス" class="w-full bg-white rounded-xl px-3.5 py-2.5 text-sm font-extrabold border border-gray-200 focus:outline-none focus:border-[#D92534]" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-gray-500 block mb-1.5">種目の候補（タップで入力）</label>
+              <div class="bg-white rounded-2xl overflow-hidden border border-gray-200 divide-y divide-gray-100 max-h-48 overflow-y-auto">
+                ${candidates.map(c => `
+                  <button type="button" onclick="document.getElementById('custom-ex-input').value='${c}'" class="w-full text-left px-3.5 py-2.5 text-xs font-bold text-gray-800 hover:bg-red-50">
+                    ${c}
+                  </button>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function saveCustomExercise() {
+      const bp = (document.getElementById('custom-bp-input').value || '').trim();
+      const ex = (document.getElementById('custom-ex-input').value || '').trim();
+      if (!bp || !ex) {
+        showToast('部位と種目名を入力してください');
+        return;
+      }
+      if (!state.catalog[bp]) state.catalog[bp] = [];
+      if (!state.catalog[bp].includes(ex)) state.catalog[bp].push(ex);
+      saveState();
+      closeModal();
+      renderOverlay();
+      showToast(`「${bp}：${ex}」を登録しました！`);
+    }
+
+    // =========================================================================
+    // 11. MODALS & TOASTS
+    // =========================================================================
+    function openEvolutionModal(sp, oldStage, newStage) {
+      const isSecret = !!sp.secret;
+      const elem = ELEMENT_INFO[sp.element] || ELEMENT_INFO.fire;
+      const oldName = getDisplayName(sp, oldStage);
+      const newName = getDisplayName(sp, newStage);
+      const modal = document.getElementById('modal-root');
+      modal.classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="w-full max-w-sm rounded-3xl p-[3px] shadow-2xl ${isSecret || newStage === 'awakened' ? 'secret-border' : 'bg-gradient-to-br from-amber-400 to-[#D92534]'}">
+          <div class="bg-white rounded-[21px] p-5 text-center space-y-3">
+            <div class="inline-block px-3 py-1 rounded-full text-xs font-black ${newStage === 'awakened' ? 'bg-purple-600 text-white' : 'bg-amber-100 text-amber-800'}">
+              ${oldStage === 'egg' ? '🎉 タマゴ孵化！誕生おめでとう！' : newStage === 'awakened' ? '👑 200,000kg突破！究極神龍覚醒！！' : '⚡ 劇的進化おめでとう！！'}
+            </div>
+
+            <div class="flex items-center justify-center gap-1.5">
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${elem.badge}">${elem.icon} ${elem.label}</span>
+              <span class="text-xs font-extrabold text-gray-500">${STAGE_LABELS[oldStage]} → <span class="text-[#D92534] font-black">${STAGE_LABELS[newStage]}</span></span>
+            </div>
+
+            <!-- Before & After Comparison -->
+            <div class="grid grid-cols-11 items-center bg-gradient-to-b from-amber-50/80 to-red-50/40 rounded-2xl py-3 px-2 border border-amber-100">
+              <div class="col-span-4 flex flex-col items-center opacity-75">
+                ${renderCharacterSVG(sp.id, oldStage, { size: 76 })}
+                <span class="text-[9px] font-bold text-gray-500 mt-1 truncate w-full">${oldName}</span>
+              </div>
+              <div class="col-span-1 text-lg font-black text-[#D92534]">➡</div>
+              <div class="col-span-6 flex flex-col items-center">
+                ${renderCharacterSVG(sp.id, newStage, { size: 128 })}
+                <span class="text-[10px] font-black text-[#D92534] mt-1">${STAGE_LABELS[newStage]}形態</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-bold text-gray-400">${isSecret ? '★ SECRET No.31' : `No.${String(sp.id).padStart(2, '0')}`}</div>
+              <h3 class="text-xl font-black text-gray-900">${newName}</h3>
+              <p class="text-xs text-gray-600 mt-1 leading-relaxed">${sp.desc}</p>
+            </div>
+
+            <button onclick="closeModal()" class="w-full py-3.5 rounded-2xl bg-[#D92534] text-white font-black text-sm shadow-md active:scale-97">
+              最高だ！トレーニングを続ける
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function openConfirmModal(title, message, confirmLabel, onConfirm) {
+      const modal = document.getElementById('modal-root');
+      modal.classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4">
+          <h3 class="text-base font-black text-gray-900">${title}</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">${message}</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="closeModal()" class="py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-xs">キャンセル</button>
+            <button id="confirm-ok-btn" class="py-2.5 rounded-xl bg-[#D92534] text-white font-extrabold text-xs">${confirmLabel}</button>
+          </div>
+        </div>`;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const inner = document.getElementById('toast-inner');
+      inner.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-[-10px]');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-[-10px]');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 12. NAVIGATION & BOOTSTRAP
+    // =========================================================================
+    function switchTab(tab) {
+      ui.tab = tab;
+      renderApp();
+    }
+
+    function renderApp() {
+      const container = document.getElementById('app-content');
+      if (ui.tab === 'home') container.innerHTML = renderHome();
+      else if (ui.tab === 'history') container.innerHTML = renderHistory();
+      else if (ui.tab === 'album') container.innerHTML = renderAlbum();
+      else if (ui.tab === 'settings') container.innerHTML = renderSettings();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === ui.tab;
+        btn.className = `nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all ${isActive ? 'text-[#D92534] bg-red-50/70' : 'text-gray-500 hover:text-gray-800'}`;
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
