@@ -1087,7 +1087,7 @@ function renderCustomMonster01(stage, size = 136, filterStyle = '') {
     // =========================================================================
     // 5. DRAMATIC STAGE-EVOLVING SVG RENDERER
     // =========================================================================
-    function renderCharacterSVG(speciesId, stage, options = {}) {
+   function renderCharacterSVG(speciesId, stage, options = {}) {
   const fallbackHtml = renderFallbackSVG(speciesId, stage, options);
   if (stage === 'egg') return fallbackHtml;
 
@@ -1095,17 +1095,17 @@ function renderCustomMonster01(stage, size = 136, filterStyle = '') {
   const size = options.size || 156;
   const filterStyle = options.silhouette ? 'filter: brightness(0) opacity(0.26);' : '';
   const fileNum = String(sp.id).padStart(2, '0');
-  const imgSrc = `images/${fileNum}_${stage}.png`;
+  const basePath = `images/${fileNum}_${stage}`;
   const animClass = `anim-${stage}`;
 
   return `
     <div style="width:${size}px; height:${size}px;" class="relative inline-flex items-center justify-center select-none">
-      <img src="${imgSrc}"
+      <img src="${basePath}.png"
            alt=""
            style="display:none; width:${size}px; height:${size}px; object-fit:contain; ${filterStyle}"
            class="${animClass}"
            onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
-           onerror="this.remove();" />
+           onerror="if(!this.dataset.triedUpper){this.dataset.triedUpper='1';this.src='${basePath}.PNG';}else{this.remove();}" />
       <div style="width:${size}px; height:${size}px;" class="flex items-center justify-center">
         ${fallbackHtml}
       </div>
