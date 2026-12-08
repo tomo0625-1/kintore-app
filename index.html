@@ -1088,6 +1088,30 @@ function renderCustomMonster01(stage, size = 136, filterStyle = '') {
     // 5. DRAMATIC STAGE-EVOLVING SVG RENDERER
     // =========================================================================
     function renderCharacterSVG(speciesId, stage, options = {}) {
+  const fallbackHtml = renderFallbackSVG(speciesId, stage, options);
+  if (stage === 'egg') return fallbackHtml;
+
+  const sp = getSpecies(speciesId);
+  const size = options.size || 156;
+  const filterStyle = options.silhouette ? 'filter: brightness(0) opacity(0.26);' : '';
+  const fileNum = String(sp.id).padStart(2, '0');
+  const imgSrc = `images/${fileNum}_${stage}.png`;
+  const animClass = `anim-${stage}`;
+
+  return `
+    <div style="width:${size}px; height:${size}px;" class="relative inline-flex items-center justify-center select-none">
+      <img src="${imgSrc}"
+           alt=""
+           style="display:none; width:${size}px; height:${size}px; object-fit:contain; ${filterStyle}"
+           class="${animClass}"
+           onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
+           onerror="this.remove();" />
+      <div style="width:${size}px; height:${size}px;" class="flex items-center justify-center">
+        ${fallbackHtml}
+      </div>
+    </div>`;
+}
+    function renderFallbackSVG(speciesId, stage, options = {}) {
       const sp = getSpecies(speciesId);
       const size = options.size || 156;
       const silhouette = !!options.silhouette;
