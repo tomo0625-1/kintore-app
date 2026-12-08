@@ -171,41 +171,45 @@
   <div class="app-shell flex flex-col">
     <main id="app-content" class="flex-1 pb-24"></main>
 
-    <!-- Bottom Navigation -->
-    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-gray-200 px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-      <div class="grid grid-cols-4 gap-1">
+    <!-- Bottom Navigation (Always on top z-[1000]) -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-gray-200 px-1.5 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] z-[1000] shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+      <div class="grid grid-cols-5 gap-0.5">
         <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all">
-          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
           <span class="text-[10px] font-bold">ホーム</span>
         </button>
         <button onclick="switchTab('history')" data-tab="history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all">
-          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           <span class="text-[10px] font-bold">履歴/分析</span>
         </button>
+        <button onclick="switchTab('body')" data-tab="body" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6zm9 2a3 3 0 100 6 3 3 0 000-6z"/></svg>
+          <span class="text-[10px] font-bold">体組成</span>
+        </button>
         <button onclick="switchTab('album')" data-tab="album" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all relative">
-          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
           <span class="text-[10px] font-bold">アルバム</span>
         </button>
         <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all">
-          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span class="text-[10px] font-bold">設定/管理</span>
         </button>
       </div>
     </nav>
 
-    <!-- Full-screen Overlay (Workout Log / Exercise Picker) -->
+    <!-- Full-screen Overlay (Workout Log / Exercise Picker / Strength & Cardio Editors) -->
     <div id="overlay-root" class="hidden fixed inset-0 z-50 flex justify-center bg-black/40 backdrop-blur-[2px]">
       <div id="overlay-panel" class="w-full max-w-[430px] h-full bg-[#F4F5F7] flex flex-col overflow-hidden shadow-2xl"></div>
     </div>
 
     <!-- Modal Root -->
-    <div id="modal-root" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"></div>
+    <div id="modal-root" class="hidden fixed inset-0 z-[1100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"></div>
 
     <!-- Hidden File Input for Backup Import -->
     <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" onchange="handleImportFile(event)" />
 
     <!-- Toast -->
-    <div id="toast" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-[80] opacity-0 transition-all duration-300 translate-y-[-10px]">
+    <div id="toast" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-[1200] opacity-0 transition-all duration-300 translate-y-[-10px]">
       <div id="toast-inner" class="bg-gray-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap"></div>
     </div>
   </div>
@@ -214,6 +218,7 @@
     // =========================================================================
     // 1. CONSTANTS & 31 DRAMATIC-EVOLUTION SPECIES DATA
     // =========================================================================
+    const APP_VERSION = 'v3.2.0';
     const STORAGE_KEY = 'muscle_pet_memo_v3_prod';
 
     const STAGE_THRESHOLDS = {
@@ -265,9 +270,8 @@
       '有酸素運動': ['ランニング', 'エアロバイク', 'クロストレーナー', '縄跳び']
     };
 
-    // 31 Species with Distinct Stage Names & Archetypes (Starters + 27 Evolvers + Secret No.31)
+    // 31 Species with Distinct Stage Names & Archetypes
     const SPECIES_DATA = [
-      // STARTER TRIO (No.01 - No.03)
       { id: 1, element: 'fire', archetype: 'gorilla', starter: true,
         names: { child: 'ヒノコング', youth: 'ブレイズファイター', adult: '紅蓮の覇王・マグマコング' },
         primary: '#F97316', secondary: '#9A3412', belly: '#FEF08A', accent: '#EF4444',
@@ -280,8 +284,6 @@
         names: { child: 'メブキガメ', youth: 'フォレストキャノン', adult: '世界樹の巨神・ガイアトータス' },
         primary: '#22C55E', secondary: '#14532D', belly: '#DCFCE7', accent: '#84CC16',
         desc: '【草の御三家】頭の双葉が木の実砲台へと育ち、最終的には背中に大樹と浮遊岩を従える不動の重戦車へ進化する。' },
-
-      // THUNDER / BEAST / KNIGHT / MECHA / DARK ARCHETYPES (No.04 - No.30)
       { id: 4, element: 'thunder', archetype: 'wolf',
         names: { child: 'スパークワン', youth: 'ボルトフェンリル', adult: '天雷の牙王・ライジンウルフ' },
         primary: '#EAB308', secondary: '#713F12', belly: '#FEF9C3', accent: '#38BDF8',
@@ -390,8 +392,6 @@
         names: { child: 'カンガ丸', youth: 'シャドウボクサー', adult: '暗黒の無敗王者・チャンピオン' },
         primary: '#E11D48', secondary: '#4C0519', belly: '#FFE4E6', accent: '#FACC15',
         desc: 'ポケット付きの可愛い子カンガルーが伝説の拳闘士となり、無敗の覇王へ君臨する。' },
-
-      // SECRET No.31 (200,000 kg Ultimate Awakening!)
       { id: 31, element: 'divine', archetype: 'dragon', secret: true,
         names: {
           child: 'チビドラゴ',
@@ -412,7 +412,7 @@
     };
 
     // =========================================================================
-    // 2. STATE MANAGEMENT & PERSISTENCE (CLEAN PRODUCTION DEFAULT)
+    // 2. STATE MANAGEMENT & PERSISTENCE
     // =========================================================================
     let state = null;
     let ui = {
@@ -423,10 +423,10 @@
       histMonth: new Date().getMonth(),
       histBodyPart: 'ALL',
       histMode: 'calendar',
-      histGraphEx: 'ベンチプレス',
+      histGraphEx: '',
       overlayStack: [],
       collapsedEx: {},
-      weightUnit: 'kg', // 'kg' or 'lbs'
+      weightUnit: 'kg',
       timer: {
         defaultSec: 120,
         remaining: 120,
@@ -451,12 +451,11 @@
       return formatDateKey(new Date());
     }
 
-    // Clean initial state for personal production use (Protein Bar OFF, 0 logs)
     function createCleanState() {
-      // Pick one of the 3 starters (1, 2, or 3) for the very first egg!
       const starterId = Math.floor(Math.random() * 3) + 1;
       return {
         workouts: {},
+        bodyMetrics: {}, // { 'YYYY-MM-DD': { weight: 68.5, bodyFat: 15.2, memo: '' } }
         catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
         pet: {
           speciesId: starterId,
@@ -471,71 +470,7 @@
         },
         album: {},
         settings: {
-          proteinBarEnabled: false, // OFF by default for real training
-          forceNextSecret: false
-        }
-      };
-    }
-
-    // Optional sample data loader (accessible in Settings if user wants a demo)
-    function createSampleState() {
-      const now = new Date();
-      const workouts = {};
-      const addDaysAgo = (daysAgo, exercises) => {
-        const d = new Date(now);
-        d.setDate(d.getDate() - daysAgo);
-        const key = formatDateKey(d);
-        workouts[key] = {
-          date: key,
-          updatedAt: d.getTime(),
-          exercises: exercises.map((ex, idx) => ({
-            id: `ex_${key}_${idx}`,
-            bodyPart: ex.bodyPart,
-            name: ex.name,
-            sets: ex.sets
-          }))
-        };
-      };
-
-      addDaysAgo(0, [
-        { bodyPart: '背中', name: 'シーテッドロウ', sets: [{ weight: 45, reps: 15 }, { weight: 45, reps: 13 }, { weight: 45, reps: 13 }] },
-        { bodyPart: '背中', name: 'リアデルトフライ', sets: [{ weight: 32, reps: 5 }, { weight: 32, reps: 5 }, { weight: 23, reps: 10 }, { weight: 23, reps: 8 }, { weight: 23, reps: 8 }] },
-        { bodyPart: '背中', name: 'ラットプルダウン', sets: [{ weight: 50, reps: 12 }, { weight: 50, reps: 12 }, { weight: 50, reps: 10 }] },
-        { bodyPart: '肩', name: 'ショルダープレス', sets: [{ weight: 30, reps: 12 }, { weight: 30, reps: 12 }, { weight: 30, reps: 10 }] },
-        { bodyPart: '腕', name: 'ケーブルカール', sets: [{ weight: 22, reps: 12 }, { weight: 22, reps: 12 }, { weight: 22, reps: 11 }] },
-        { bodyPart: '腹筋', name: 'アブドミナル', sets: [{ weight: 34, reps: 14 }] }
-      ]);
-      addDaysAgo(4, [
-        { bodyPart: '胸', name: 'チェストプレス', sets: [{ weight: 60, reps: 12 }, { weight: 60, reps: 10 }, { weight: 55, reps: 10 }] },
-        { bodyPart: '胸', name: 'ペクトラルフライ', sets: [{ weight: 40, reps: 12 }, { weight: 40, reps: 12 }, { weight: 40, reps: 10 }] }
-      ]);
-      addDaysAgo(8, [
-        { bodyPart: '脚', name: 'スクワット', sets: [{ weight: 80, reps: 10 }, { weight: 80, reps: 10 }, { weight: 80, reps: 8 }] },
-        { bodyPart: '脚', name: 'レッグプレス', sets: [{ weight: 120, reps: 12 }, { weight: 120, reps: 12 }, { weight: 120, reps: 10 }] }
-      ]);
-
-      let totalVol = 0;
-      Object.values(workouts).forEach(w => {
-        w.exercises.forEach(ex => ex.sets.forEach(s => { totalVol += (Number(s.weight) || 0) * (Number(s.reps) || 0); }));
-      });
-
-      return {
-        workouts,
-        catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
-        pet: {
-          speciesId: 1,
-          fedVolume: 0,
-          stage: 'egg',
-          bornAt: todayKey()
-        },
-        volumePool: {
-          creditedWorkoutVolume: totalVol,
-          pendingFeedVolume: 6729,
-          totalFedAllTime: 0
-        },
-        album: {},
-        settings: {
-          proteinBarEnabled: true,
+          proteinBarEnabled: false,
           forceNextSecret: false
         }
       };
@@ -549,6 +484,10 @@
           if (parsed && parsed.workouts && parsed.pet) {
             state = parsed;
             if (!state.settings) state.settings = { proteinBarEnabled: false, forceNextSecret: false };
+            if (!state.bodyMetrics) state.bodyMetrics = {};
+            if (!state.album) state.album = {};
+            if (!state.catalog) state.catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+            if (!state.volumePool) state.volumePool = { creditedWorkoutVolume: 0, pendingFeedVolume: 0, totalFedAllTime: 0 };
             return;
           }
         }
@@ -648,27 +587,6 @@
       return { maxWeight, maxRM };
     }
 
-    function calcDayStats(dayObj) {
-      if (!dayObj || !dayObj.exercises) return { exCount: 0, setCount: 0, repCount: 0, volume: 0 };
-      let setCount = 0, repCount = 0, volume = 0;
-      dayObj.exercises.forEach(ex => {
-        ex.sets.forEach(s => {
-          setCount++;
-          repCount += Number(s.reps) || 0;
-          volume += calcSetVolume(s);
-        });
-      });
-      return { exCount: dayObj.exercises.length, setCount, repCount, volume };
-    }
-
-    function calcRM(weight, reps) {
-      const w = Number(weight) || 0;
-      const r = Number(reps) || 0;
-      if (w <= 0 || r <= 0) return 0;
-      if (r === 1) return w;
-      return Math.round(w * (1 + r / 40) * 100) / 100;
-    }
-
     function syncWorkoutVolumeToPool() {
       let totalVol = 0;
       Object.values(state.workouts).forEach(w => {
@@ -709,7 +627,7 @@
     function getElapsedTextForBodyPart(bodyPart) {
       let latest = null;
       Object.entries(state.workouts).forEach(([dateStr, dayObj]) => {
-        const hasPart = dayObj.exercises.some(ex => ex.bodyPart === bodyPart && ex.sets.length > 0);
+        const hasPart = (dayObj.exercises || []).some(ex => ex.bodyPart === bodyPart && ex.sets && ex.sets.length > 0);
         if (hasPart) {
           const ts = dayObj.updatedAt || parseDateKey(dateStr).getTime();
           if (!latest || ts > latest) latest = ts;
@@ -865,7 +783,7 @@
     }
 
     // =========================================================================
-    // 5. DRAMATIC STAGE-EVOLVING SVG RENDERER (CHIBI -> WARRIOR -> TITAN/GOD)
+    // 5. DRAMATIC STAGE-EVOLVING SVG RENDERER
     // =========================================================================
     function renderCharacterSVG(speciesId, stage, options = {}) {
       const sp = getSpecies(speciesId);
@@ -878,7 +796,6 @@
 
       const filterStyle = silhouette ? 'filter: brightness(0) opacity(0.26);' : '';
 
-      // 1) EGG STAGE (Element-themed patterned egg)
       if (stage === 'egg') {
         const crackVisible = progress >= 0.6;
         const elemBadge = sp.element === 'fire'
@@ -920,7 +837,6 @@
           </svg>`;
       }
 
-      // 2) CHILD STAGE (Cute 1-head-tall baby mascot with distinct species silhouette)
       if (stage === 'child') {
         let speciesTop = '';
         let speciesTail = '';
@@ -942,7 +858,7 @@
         } else if (arch === 'reaper') {
           speciesTop = `<path d="M40 42 Q60 22 80 42" fill="${s}"/><circle cx="60" cy="30" r="4" fill="${a}"/>`;
           speciesTail = `<path d="M34 86 L42 96 L50 88 L60 97 L70 88 L78 96 L86 86" fill="${p}"/>`;
-        } else { // Secret baby dragon
+        } else {
           speciesTop = `<path d="M42 40 Q32 22 46 26" fill="${a}" stroke="${s}" stroke-width="2"/><path d="M78 40 Q88 22 74 26" fill="${a}" stroke="${s}" stroke-width="2"/>`;
           speciesTail = `<path d="M33 64 Q18 52 24 68 Z" fill="#FEF08A" stroke="${s}" stroke-width="1.5"/><path d="M87 64 Q102 52 96 68 Z" fill="#FEF08A" stroke="${s}" stroke-width="1.5"/>`;
         }
@@ -970,7 +886,6 @@
           </svg>`;
       }
 
-      // 3) YOUTH STAGE (2.5-head-tall Sleek Fighter with Archetype Weapons & Armor!)
       if (stage === 'youth') {
         let youthGear = '';
         if (arch === 'gorilla') {
@@ -1018,30 +933,24 @@
             <ellipse cx="60" cy="109" rx="28" ry="5.5" fill="rgba(0,0,0,0.14)"/>
             <g class="anim-youth">
               ${youthGear}
-              <!-- Lean Athletic Torso -->
               <path d="M38 52 L82 52 L74 88 L46 88 Z" fill="${p}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
               <path d="M47 57 L73 57 L69 82 L51 82 Z" fill="${b}"/>
               <line x1="60" y1="60" x2="60" y2="80" stroke="${s}" stroke-width="1.5" opacity="0.4"/>
               <line x1="52" y1="68" x2="68" y2="68" stroke="${s}" stroke-width="1.5" opacity="0.4"/>
-              <!-- Sharp Head -->
               <polygon points="42,26 78,26 82,42 60,52 38,42" fill="${p}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
               <path d="M41 31 L79 31" stroke="${a}" stroke-width="4.5"/>
-              <!-- Sharp Eyes -->
               <g class="anim-blink">
                 <polygon points="46,36 56,39 47,41" fill="#111827"/>
                 <polygon points="74,36 64,39 73,41" fill="#111827"/>
               </g>
-              <!-- Muscular Arms -->
               <path d="M38 55 L24 64 L28 50" fill="none" stroke="${p}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M82 55 L96 64 L92 50" fill="none" stroke="${p}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- Athletic Legs -->
               <path d="M46 88 L42 107 L53 107 L56 88 Z" fill="${s}"/>
               <path d="M74 88 L78 107 L67 107 L64 88 Z" fill="${s}"/>
             </g>
           </svg>`;
       }
 
-      // 4) ADULT STAGE (Imposing Final Evolution — Overlord / Titan / Emperor!)
       if (stage === 'adult') {
         let adultBack = '';
         let adultFront = '';
@@ -1082,7 +991,7 @@
             <path d="M32 62 Q8 76 18 92 Q28 84 36 74 Z" fill="#4C1D95"/>
             <path d="M88 62 Q112 76 102 92 Q92 84 84 74 Z" fill="#4C1D95"/>`;
           adultFront = `<polygon points="48,18 53,8 60,15 67,8 72,18" fill="#EC4899"/>`;
-        } else { // Secret No.31 Adult (100k): 天空竜神・バハムート
+        } else {
           adultBack = `
             <path d="M36 48 Q2 14 6 62 Q22 70 36 62 Z" fill="#FACC15" stroke="#92400E" stroke-width="2.5"/>
             <path d="M84 48 Q118 14 114 62 Q98 70 84 62 Z" fill="#FACC15" stroke="#92400E" stroke-width="2.5"/>
@@ -1103,37 +1012,30 @@
             <ellipse cx="60" cy="111" rx="36" ry="6.5" fill="rgba(0,0,0,0.18)"/>
             <g class="anim-adult">
               ${adultBack}
-              <!-- Colossal V-Taper Armor/Torso -->
               <path d="M24 46 L96 46 L78 88 L42 88 Z" fill="${p}" stroke="${s}" stroke-width="3" stroke-linejoin="round"/>
-              <!-- Shoulder Pauldrons -->
               <path d="M18 46 Q28 34 40 48 L32 60 L16 56 Z" fill="${s}"/>
               <path d="M102 46 Q92 34 80 48 L88 60 L104 56 Z" fill="${s}"/>
-              <!-- Core Chest & 6-Pack -->
               <path d="M44 52 L76 52 L70 82 L50 82 Z" fill="${b}"/>
               <line x1="60" y1="52" x2="60" y2="82" stroke="${s}" stroke-width="2" opacity="0.5"/>
               <line x1="48" y1="63" x2="72" y2="63" stroke="${s}" stroke-width="1.6" opacity="0.5"/>
               <line x1="49" y1="73" x2="71" y2="73" stroke="${s}" stroke-width="1.6" opacity="0.5"/>
-              <!-- Champion Belt -->
               <rect x="38" y="83" width="44" height="8" rx="2" fill="#111827"/>
               <circle cx="60" cy="87" r="5.5" fill="#FACC15"/>
-              <!-- Massive Arms -->
               <path d="M24 54 L14 72 L24 76" fill="none" stroke="${p}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M96 54 L106 72 L96 76" fill="none" stroke="${p}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- Heroic Horned/Crowned Head -->
               <polygon points="44,20 76,20 80,36 60,46 40,36" fill="${p}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
               <g class="anim-blink">
                 <polygon points="46,30 56,33 47,35" fill="#111827"/>
                 <polygon points="74,30 64,33 73,35" fill="#111827"/>
               </g>
               ${adultFront}
-              <!-- Heavy Armored Legs -->
               <path d="M42 88 L36 109 L52 109 L56 88 Z" fill="${s}"/>
               <path d="M78 88 L84 109 L68 109 L64 88 Z" fill="${s}"/>
             </g>
           </svg>`;
       }
 
-      // 5) AWAKENED STAGE (Secret No.31 at 200,000 kg — 創世の超筋神龍・オメガバハムート)
+      // 5) AWAKENED STAGE (Secret No.31 at 200,000 kg)
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 120 120" style="${filterStyle}" class="overflow-visible select-none">
           <defs>
@@ -1157,32 +1059,25 @@
             <circle cx="5" cy="60" r="4" fill="#F472B6"/>
           </g>
           <g class="anim-awakened">
-            <!-- 6 Golden Seraph-Dragon Wings -->
             <path d="M38 44 Q0 6 4 46 Q20 56 36 52 Z" fill="url(#omegaGold)" stroke="#92400E" stroke-width="2"/>
             <path d="M82 44 Q120 6 116 46 Q100 56 84 52 Z" fill="url(#omegaGold)" stroke="#92400E" stroke-width="2"/>
             <path d="M36 56 Q2 44 8 76 Q24 78 38 66 Z" fill="#FEF08A" stroke="#B45309" stroke-width="1.8"/>
             <path d="M84 56 Q118 44 112 76 Q96 78 82 66 Z" fill="#FEF08A" stroke="#B45309" stroke-width="1.8"/>
             <path d="M40 68 Q14 78 24 100 Q34 90 42 78 Z" fill="#C084FC" stroke="#581C87" stroke-width="1.8"/>
             <path d="M80 68 Q106 78 96 100 Q86 90 78 78 Z" fill="#C084FC" stroke="#581C87" stroke-width="1.8"/>
-            <!-- Divine Halo -->
             <ellipse cx="60" cy="10" rx="20" ry="4.5" fill="none" stroke="#FEF08A" stroke-width="3"/>
-            <!-- Dragon Horns -->
             <path d="M44 24 Q30 4 48 14" fill="#A855F7" stroke="#581C87" stroke-width="2"/>
             <path d="M76 24 Q90 4 72 14" fill="#A855F7" stroke="#581C87" stroke-width="2"/>
-            <!-- Omega V-Taper Torso -->
             <path d="M26 44 L94 44 L78 88 L42 88 Z" fill="url(#omegaGold)" stroke="#92400E" stroke-width="2.5" stroke-linejoin="round"/>
             <path d="M46 50 L74 50 L69 80 L51 80 Z" fill="#FEF9C3"/>
             <line x1="60" y1="50" x2="60" y2="80" stroke="#B45309" stroke-width="1.8"/>
             <line x1="49" y1="62" x2="71" y2="62" stroke="#B45309" stroke-width="1.5"/>
             <line x1="50" y1="71" x2="70" y2="71" stroke="#B45309" stroke-width="1.5"/>
-            <!-- Flexing God Arms -->
             <path d="M28 50 Q10 54 16 32" fill="none" stroke="url(#omegaGold)" stroke-width="12" stroke-linecap="round"/>
             <path d="M92 50 Q110 54 104 32" fill="none" stroke="url(#omegaGold)" stroke-width="12" stroke-linecap="round"/>
-            <!-- Dragon God Head -->
             <polygon points="44,18 76,18 80,34 60,44 40,34" fill="url(#omegaGold)" stroke="#92400E" stroke-width="2.5" stroke-linejoin="round"/>
             <polygon points="46,28 56,31 47,33" fill="#38BDF8"/>
             <polygon points="74,28 64,31 73,33" fill="#38BDF8"/>
-            <!-- Sacred Belt & Greaves -->
             <rect x="38" y="82" width="44" height="8" rx="3" fill="#581C87"/>
             <circle cx="60" cy="86" r="5.5" fill="#38BDF8" stroke="#FEF08A" stroke-width="1.5"/>
             <path d="M42 88 L37 108 L52 108 L56 88 Z" fill="#B45309"/>
@@ -1257,14 +1152,17 @@
       if (latestDate) {
         const dayObj = state.workouts[latestDate];
         const previewEx = dayObj.exercises.slice(0, 3).map(ex => {
-          const bestRM = Math.max(0, ...ex.sets.map(s => calcRM(s.weight, s.reps)));
+          const cardio = isCardioExercise(ex);
+          const rightLabel = cardio
+            ? `${ex.sets.reduce((sum, s) => sum + (Number(s.duration) || 0), 0)} min`
+            : `RM ${Math.max(0, ...ex.sets.map(s => calcRM(s.weight, s.reps))).toFixed(1)}kg`;
           return `
             <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-50 text-[#D92534] shrink-0">${ex.bodyPart}</span>
                 <span class="text-xs font-bold text-gray-800 truncate">${ex.name}</span>
               </div>
-              <span class="text-xs font-bold text-gray-500 shrink-0">RM ${bestRM.toFixed(1)}kg</span>
+              <span class="text-xs font-bold text-gray-500 shrink-0">${rightLabel}</span>
             </div>`;
         }).join('');
         latestPreviewHtml = `
@@ -1283,7 +1181,6 @@
 
       const pendingVol = state.volumePool.pendingFeedVolume;
 
-      // Evolution mini roadmap dots
       const stagesList = isSecret ? ['egg', 'child', 'youth', 'adult', 'awakened'] : ['egg', 'child', 'youth', 'adult'];
       const curIdx = stagesList.indexOf(pet.stage);
       const roadmapHtml = stagesList.map((st, idx) => {
@@ -1298,12 +1195,15 @@
             <span class="text-[10px] font-black text-amber-900">🍫 プロテインバー（テスト給餌モードON）</span>
             <button onclick="switchTab('settings')" class="text-[10px] font-bold text-amber-700 underline">設定でOFF</button>
           </div>
-          <div class="grid grid-cols-4 gap-1.5">
+          <div class="grid grid-cols-4 gap-1.5 mb-1.5">
             <button onclick="debugAddPending(5000)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-amber-950 border border-amber-200 font-bold text-[10px] active:scale-95">+5,000kg</button>
             <button onclick="debugAddPending(45000)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-amber-950 border border-amber-200 font-bold text-[10px] active:scale-95">+45,000kg</button>
             <button onclick="debugAddPending(50000)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-amber-950 border border-amber-200 font-bold text-[10px] active:scale-95">+50,000kg</button>
             <button onclick="debugCycleSpecies()" class="py-1.5 px-1 rounded-lg bg-amber-600 text-white font-bold text-[10px] active:scale-95">🎲 卵変更</button>
           </div>
+          <button onclick="toggleForceNextSecret()" class="w-full py-1.5 px-2 rounded-lg text-[10px] font-black border transition-colors ${state.settings.forceNextSecret ? 'bg-purple-600 text-white border-purple-700' : 'bg-white text-purple-700 border-purple-200'}">
+            ${state.settings.forceNextSecret ? '★ 次回の卵シークレット確定：ON（解除）' : '☆ 次回の卵をシークレット（No.31）確定にする'}
+          </button>
         </div>` : '';
 
       return `
@@ -1319,7 +1219,6 @@
             </button>
           </div>
 
-          <!-- Split Grid: Left Calendar / Right Volume Metrics -->
           <div class="grid grid-cols-12 gap-2.5 items-stretch">
             <div class="col-span-7 flex flex-col justify-between">
               <div>
@@ -1395,7 +1294,6 @@
         <div class="px-3.5 mt-3">
           <div class="rounded-3xl p-[2px] shadow-md ${isSecret ? 'secret-border' : 'bg-white border border-gray-200/80'}">
             <div class="bg-white rounded-[22px] p-4 relative overflow-hidden">
-              <!-- Top Header: No, Element, Stage, Evolution Roadmap -->
               <div class="flex items-center justify-between gap-1 mb-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[11px] font-black text-gray-400">No.${pet.stage === 'egg' ? '??' : String(sp.id).padStart(2, '0')}</span>
@@ -1407,13 +1305,11 @@
                 </button>
               </div>
 
-              <!-- Monster Name & Evolution Step Pills -->
               <div class="flex items-center justify-between gap-2 mb-1">
                 <h2 class="text-[15px] font-black text-gray-900 truncate">${displayName}</h2>
                 <div class="flex items-center gap-0.5 shrink-0">${roadmapHtml}</div>
               </div>
 
-              <!-- Interactive Character Arena -->
               <div id="pet-arena" onclick="tapCharacter()" class="relative h-44 rounded-2xl bg-gradient-to-b from-slate-50 via-red-50/30 to-amber-50/50 border border-gray-100 flex flex-col items-center justify-center cursor-pointer select-none overflow-hidden">
                 <div id="pet-speech" class="mb-1 px-3 py-1 rounded-full bg-white/95 shadow-xs border border-gray-200/80 text-[11px] font-bold text-gray-700 transition-all">
                   ${SPEECH_QUOTES[pet.stage][0]}
@@ -1424,7 +1320,6 @@
                 <div id="fx-layer" class="pointer-events-none absolute inset-0"></div>
               </div>
 
-              <!-- Growth Progress Bar -->
               <div class="mt-3">
                 <div class="flex items-center justify-between text-xs font-extrabold mb-1">
                   <span class="text-gray-600">累計摂取負荷量</span>
@@ -1442,7 +1337,6 @@
                 </div>
               </div>
 
-              <!-- Feed Power & Next Egg Controls -->
               <div class="mt-3 space-y-2">
                 <button onclick="feedCharacter()" class="w-full py-3 px-4 rounded-2xl font-black text-sm shadow-md flex items-center justify-between transition-all active:scale-97 ${pendingVol > 0 && !isMaxed ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-[#D92534] text-white' : 'bg-gray-100 text-gray-400'}">
                   <span class="flex items-center gap-1.5">
@@ -1527,7 +1421,6 @@
     }
 
     function debugCycleSpecies() {
-      // Cycle through starters (1,2,3), Thunder Wolf (4), Mecha (5), Reaper (6), Secret Dragon (31)
       const showcaseIds = [1, 2, 3, 4, 5, 6, 31];
       const curIdx = showcaseIds.indexOf(state.pet.speciesId);
       const nextId = showcaseIds[(curIdx + 1) % showcaseIds.length];
@@ -1542,6 +1435,13 @@
       const sp = getSpecies(nextId);
       const elem = ELEMENT_INFO[sp.element];
       showToast(`🥚 卵を変更: ${elem.icon} ${elem.label}（${sp.names.child}系）`);
+    }
+
+    function toggleForceNextSecret() {
+      state.settings.forceNextSecret = !state.settings.forceNextSecret;
+      saveState();
+      renderApp();
+      showToast(state.settings.forceNextSecret ? '★ 次回の卵でシークレット（No.31）が確定します' : 'シークレット確定を解除しました');
     }
 
     // =========================================================================
@@ -1575,7 +1475,7 @@
             if (ui.histBodyPart === 'ALL') {
               matched = calcDayStats(dayObj).setCount > 0;
             } else {
-              matched = dayObj.exercises.some(ex => ex.bodyPart === ui.histBodyPart && ex.sets.length > 0);
+              matched = (dayObj.exercises || []).some(ex => ex.bodyPart === ui.histBodyPart && ex.sets && ex.sets.length > 0);
             }
           }
           const isToday = key === todayStr;
@@ -1615,8 +1515,10 @@
       } else {
         const allExNames = new Set();
         Object.values(state.workouts).forEach(w => {
-          w.exercises.forEach(ex => {
-            if (ui.histBodyPart === 'ALL' || ex.bodyPart === ui.histBodyPart) allExNames.add(ex.name);
+          (w.exercises || []).forEach(ex => {
+            if (!isCardioExercise(ex) && (ui.histBodyPart === 'ALL' || ex.bodyPart === ui.histBodyPart)) {
+              allExNames.add(ex.name);
+            }
           });
         });
         const exList = Array.from(allExNames);
@@ -1625,16 +1527,16 @@
         const points = [];
         Object.keys(state.workouts).sort().forEach(dateStr => {
           const w = state.workouts[dateStr];
-          w.exercises.forEach(ex => {
-            if (ex.name === ui.histGraphEx && ex.sets.length > 0) {
+          (w.exercises || []).forEach(ex => {
+            if (ex.name === ui.histGraphEx && ex.sets && ex.sets.length > 0) {
               const maxRM = Math.max(...ex.sets.map(s => calcRM(s.weight, s.reps)));
-              const vol = ex.sets.reduce((acc, s) => acc + calcSetVolume(s), 0);
+              const vol = ex.sets.reduce((acc, s) => acc + calcSetVolume(s, false), 0);
               points.push({ date: dateStr.slice(5).replace('-', '/'), rm: maxRM, vol });
             }
           });
         });
 
-        let svgChart = `<p class="text-xs text-gray-400 text-center py-10">該当する記録データがまだありません</p>`;
+        let svgChart = `<p class="text-xs text-gray-400 text-center py-10">該当する筋トレ記録データがまだありません</p>`;
         if (points.length > 0) {
           const maxRM = Math.max(...points.map(p => p.rm), 10);
           const minRM = Math.max(0, Math.min(...points.map(p => p.rm)) * 0.85);
@@ -1700,7 +1602,452 @@
     }
 
     // =========================================================================
-    // 10. OVERLAY SCREENS: MULTI-STACK NAVIGATION, LOG, PICKER, STRENGTH & CARDIO EDITORS
+    // 8. UI RENDERING — BODY COMPOSITION TAB (体組成)
+    // =========================================================================
+    function renderBodyComp() {
+      const todayStr = todayKey();
+      const sortedDates = Object.keys(state.bodyMetrics || {}).sort().reverse();
+      const latest = sortedDates[0] ? state.bodyMetrics[sortedDates[0]] : null;
+      const todayEntry = state.bodyMetrics[todayStr] || { weight: latest ? latest.weight : '', bodyFat: latest ? latest.bodyFat : '', memo: '' };
+
+      // Chart points (oldest to newest, up to 14 entries)
+      const chartDates = sortedDates.slice(0, 14).reverse();
+      const wPoints = chartDates
+        .map(d => ({ date: d.slice(5).replace('-', '/'), val: Number(state.bodyMetrics[d].weight) }))
+        .filter(p => p.val > 0);
+
+      let chartHtml = `<p class="text-xs text-gray-400 text-center py-8">体重を記録すると推移グラフが表示されます</p>`;
+      if (wPoints.length > 0) {
+        const maxV = Math.max(...wPoints.map(p => p.val)) + 1;
+        const minV = Math.max(0, Math.min(...wPoints.map(p => p.val)) - 1);
+        const W = 320, H = 135, PAD = 24;
+        const coords = wPoints.map((p, i) => {
+          const x = wPoints.length === 1 ? W / 2 : PAD + (i / (wPoints.length - 1)) * (W - PAD * 2);
+          const y = H - PAD - ((p.val - minV) / Math.max(0.5, maxV - minV)) * (H - PAD * 2);
+          return { x, y, ...p };
+        });
+        const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+        chartHtml = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-36 overflow-visible">
+            <line x1="${PAD}" y1="${H - PAD}" x2="${W - PAD}" y2="${H - PAD}" stroke="#E5E7EB" stroke-width="1.5"/>
+            ${coords.length > 1 ? `<polyline fill="none" stroke="#D92534" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>` : ''}
+            ${coords.map(c => `
+              <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#D92534" stroke="white" stroke-width="2"/>
+              <text x="${c.x}" y="${c.y - 9}" text-anchor="middle" font-size="9" font-weight="800" fill="#1F2937">${c.val.toFixed(1)}</text>
+              <text x="${c.x}" y="${H - 6}" text-anchor="middle" font-size="9" font-weight="600" fill="#6B7280">${c.date}</text>
+            `).join('')}
+          </svg>`;
+      }
+
+      const historyListHtml = sortedDates.length === 0
+        ? `<p class="text-xs text-gray-400 text-center py-6">まだ体組成の記録がありません</p>`
+        : sortedDates.map(d => {
+            const m = state.bodyMetrics[d];
+            const leanMass = (Number(m.weight) > 0 && Number(m.bodyFat) > 0)
+              ? (Number(m.weight) * (1 - Number(m.bodyFat) / 100)).toFixed(1)
+              : null;
+            return `
+              <div class="flex items-center justify-between py-2.5 border-b border-gray-100 last:border-0">
+                <div>
+                  <div class="text-xs font-black text-gray-800">${d.replace(/-/g, '/')}</div>
+                  ${m.memo ? `<div class="text-[11px] text-gray-500">${m.memo}</div>` : ''}
+                </div>
+                <div class="text-right">
+                  <div class="text-sm font-black text-gray-900">
+                    ${m.weight ? `${Number(m.weight).toFixed(1)} kg` : '-'}
+                    ${m.bodyFat ? `<span class="text-xs font-bold text-[#D92534] ml-1.5">${Number(m.bodyFat).toFixed(1)}%</span>` : ''}
+                  </div>
+                  ${leanMass ? `<div class="text-[10px] font-bold text-gray-400">除脂肪体重: ${leanMass} kg</div>` : ''}
+                </div>
+              </div>`;
+          }).join('');
+
+      return `
+        <div class="bg-[#D92534] text-white px-4 pt-3.5 pb-4 rounded-b-3xl shadow-md">
+          <div class="flex items-center justify-between">
+            <h1 class="text-base font-black">⚖️ 体組成・コンディション記録</h1>
+            <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">${todayStr.replace(/-/g, '/')}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+            <div class="bg-white/10 border border-white/25 rounded-2xl p-2">
+              <div class="text-[10px] text-white/80 font-bold">最新体重</div>
+              <div class="text-lg font-black mt-0.5">${latest && latest.weight ? `${Number(latest.weight).toFixed(1)}kg` : '--'}</div>
+            </div>
+            <div class="bg-white/10 border border-white/25 rounded-2xl p-2">
+              <div class="text-[10px] text-white/80 font-bold">体脂肪率</div>
+              <div class="text-lg font-black mt-0.5">${latest && latest.bodyFat ? `${Number(latest.bodyFat).toFixed(1)}%` : '--'}</div>
+            </div>
+            <div class="bg-white/10 border border-white/25 rounded-2xl p-2">
+              <div class="text-[10px] text-white/80 font-bold">除脂肪体重</div>
+              <div class="text-lg font-black mt-0.5">${latest && latest.weight && latest.bodyFat ? `${(Number(latest.weight) * (1 - Number(latest.bodyFat) / 100)).toFixed(1)}kg` : '--'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 space-y-3.5">
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70 space-y-3">
+            <div class="text-xs font-black text-gray-800">今日の体組成を入力</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] font-bold text-gray-500 block mb-1">体重 (kg)</label>
+                <input id="body-weight-input" type="number" step="0.1" inputmode="decimal" value="${todayEntry.weight || ''}" placeholder="例: 68.5"
+                  class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-black text-gray-900 focus:outline-none focus:border-[#D92534]" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-gray-500 block mb-1">体脂肪率 (%)</label>
+                <input id="body-fat-input" type="number" step="0.1" inputmode="decimal" value="${todayEntry.bodyFat || ''}" placeholder="例: 15.0"
+                  class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-black text-gray-900 focus:outline-none focus:border-[#D92534]" />
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-gray-500 block mb-1">メモ（体調・食事など）</label>
+              <input id="body-memo-input" type="text" value="${(todayEntry.memo || '').replace(/"/g, '&quot;')}" placeholder="例：増量期スタート、睡眠バッチリ"
+                class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-800 focus:outline-none focus:border-[#D92534]" />
+            </div>
+            <button onclick="saveBodyMetric()" class="w-full py-3 rounded-2xl bg-[#D92534] text-white font-black text-xs shadow-sm active:scale-97">
+              今日の体組成を保存する
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70">
+            <div class="text-xs font-black text-gray-800 mb-2">体重の推移グラフ</div>
+            <div class="bg-gray-50/70 rounded-2xl p-2 border border-gray-100">
+              ${chartHtml}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70">
+            <div class="text-xs font-black text-gray-800 mb-1">過去の記録一覧</div>
+            ${historyListHtml}
+          </div>
+        </div>`;
+    }
+
+    function saveBodyMetric() {
+      const w = (document.getElementById('body-weight-input').value || '').trim();
+      const bf = (document.getElementById('body-fat-input').value || '').trim();
+      const memo = (document.getElementById('body-memo-input').value || '').trim();
+      if (!w && !bf) {
+        showToast('体重または体脂肪率を入力してください');
+        return;
+      }
+      state.bodyMetrics[todayKey()] = {
+        weight: w ? Number(w) : '',
+        bodyFat: bf ? Number(bf) : '',
+        memo
+      };
+      saveState();
+      renderApp();
+      showToast('⚖️ 体組成を保存しました！');
+    }
+
+    // =========================================================================
+    // 9. UI RENDERING — ALBUM (モンスター図鑑) TAB
+    // =========================================================================
+    function renderAlbum() {
+      const discoveredCount = Object.keys(state.album).length;
+      const totalRaised = Object.values(state.album).reduce((sum, a) => sum + (a.raisedCount || 0), 0);
+
+      const cardsHtml = SPECIES_DATA.map(sp => {
+        const entry = state.album[sp.id];
+        const discovered = !!entry;
+        const isSecret = !!sp.secret;
+        const elem = ELEMENT_INFO[sp.element] || ELEMENT_INFO.fire;
+        const displayStage = discovered ? entry.maxStage : 'adult';
+        const displayName = discovered ? getDisplayName(sp, displayStage) : (isSecret ? '？？？ (SECRET)' : '？？？');
+
+        return `
+          <button onclick="openAlbumDetailModal(${sp.id})" class="rounded-2xl p-[2px] text-left transition-transform active:scale-95 shadow-xs ${isSecret && discovered ? 'secret-border' : 'bg-white border border-gray-200/80'}">
+            <div class="bg-white rounded-[14px] p-2.5 h-full flex flex-col items-center justify-between">
+              <div class="w-full flex items-center justify-between text-[9px] font-black">
+                <span class="${isSecret ? 'text-amber-600' : 'text-gray-400'}">${isSecret ? '★No.31' : `No.${String(sp.id).padStart(2, '0')}`}</span>
+                ${discovered ? `<span class="px-1.5 py-0.5 rounded bg-red-50 text-[#D92534]">${STAGE_LABELS[displayStage]}</span>` : `<span class="text-gray-300">未発見</span>`}
+              </div>
+              <div class="my-1 flex items-center justify-center h-20">
+                ${renderCharacterSVG(sp.id, displayStage, { size: 74, silhouette: !discovered })}
+              </div>
+              <div class="w-full text-center">
+                <div class="text-[11px] font-black truncate ${discovered ? 'text-gray-900' : 'text-gray-400'}">${displayName}</div>
+                <div class="text-[9px] font-bold mt-0.5 ${discovered ? 'text-gray-500' : 'text-gray-300'}">
+                  ${discovered ? `${elem.icon} 育成完了: ${entry.raisedCount || 0}体` : (sp.starter ? '御三家候補' : 'タマゴから孵化')}
+                </div>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      return `
+        <div class="bg-[#D92534] text-white px-4 pt-3.5 pb-4 rounded-b-3xl shadow-md">
+          <div class="flex items-center justify-between">
+            <h1 class="text-base font-black">📖 マッスルモンスター図鑑</h1>
+            <span class="text-xs font-black bg-white text-[#D92534] px-3 py-1 rounded-full shadow-xs">${discoveredCount} / 31 種類</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+            <div class="bg-white/10 border border-white/25 rounded-2xl p-2">
+              <div class="text-[10px] text-white/80 font-bold">発見済み</div>
+              <div class="text-base font-black mt-0.5">${discoveredCount} 種</div>
+            </div>
+            <div class="bg-white/10 border border-white/25 rounded-2xl p-2">
+              <div class="text-[10px] text-white/80 font-bold">殿堂入り育成数</div>
+              <div class="text-base font-black mt-0.5">${totalRaised} 体</div>
+            </div>
+            <div class="bg-white/10 border border-white/25 rounded-2xl p-2">
+              <div class="text-[10px] text-white/80 font-bold">シークレット</div>
+              <div class="text-base font-black mt-0.5">${state.album[31] ? '★発見済' : '未発見'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5">
+          <div class="grid grid-cols-3 gap-2.5">
+            ${cardsHtml}
+          </div>
+        </div>`;
+    }
+
+    function openAlbumDetailModal(speciesId, viewStage = null) {
+      const sp = getSpecies(speciesId);
+      const entry = state.album[speciesId];
+      if (!entry) {
+        showToast('まだ発見されていないモンスターです。筋トレしてタマゴを孵化させよう！');
+        return;
+      }
+
+      const isSecret = !!sp.secret;
+      const elem = ELEMENT_INFO[sp.element] || ELEMENT_INFO.fire;
+      const availableStages = isSecret ? ['child', 'youth', 'adult', 'awakened'] : ['child', 'youth', 'adult'];
+      const activeStage = viewStage || (entry.maxStage === 'egg' ? 'child' : entry.maxStage);
+      const maxIdx = STAGE_ORDER.indexOf(entry.maxStage);
+
+      const stageTabsHtml = availableStages.map(st => {
+        const unlocked = STAGE_ORDER.indexOf(st) <= maxIdx;
+        const isCurrent = st === activeStage;
+        return `
+          <button onclick="${unlocked ? `openAlbumDetailModal(${speciesId}, '${st}')` : `showToast('この進化段階はまだ解放されていません')`}"
+            class="py-1.5 px-2 rounded-xl text-[11px] font-black transition-all ${isCurrent ? 'bg-[#D92534] text-white shadow-xs' : unlocked ? 'bg-gray-100 text-gray-700' : 'bg-gray-50 text-gray-300'}">
+            ${unlocked ? STAGE_LABELS[st] : '🔒 ???'}
+          </button>`;
+      }).join('');
+
+      const modal = document.getElementById('modal-root');
+      modal.classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="w-full max-w-sm rounded-3xl p-[3px] shadow-2xl ${isSecret ? 'secret-border' : 'bg-white'}">
+          <div class="bg-white rounded-[21px] p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-black text-gray-400">${isSecret ? '★ SECRET No.31' : `No.${String(sp.id).padStart(2, '0')}`}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${elem.badge}">${elem.icon} ${elem.label}</span>
+              </div>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="grid ${isSecret ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5">
+              ${stageTabsHtml}
+            </div>
+
+            <div class="h-44 rounded-2xl bg-gradient-to-b from-slate-50 via-red-50/30 to-amber-50/50 border border-gray-100 flex items-center justify-center">
+              ${renderCharacterSVG(sp.id, activeStage, { size: 144 })}
+            </div>
+
+            <div class="text-center">
+              <div class="text-[11px] font-extrabold text-[#D92534]">${STAGE_LABELS[activeStage]}形態</div>
+              <h3 class="text-lg font-black text-gray-900">${getDisplayName(sp, activeStage)}</h3>
+              <p class="text-xs text-gray-600 mt-1.5 leading-relaxed text-left bg-gray-50 p-3 rounded-2xl">${sp.desc}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-center bg-red-50/60 rounded-2xl p-2.5 border border-red-100">
+              <div>
+                <div class="text-[10px] font-bold text-gray-500">殿堂入り育成回数</div>
+                <div class="text-sm font-black text-gray-900">${entry.raisedCount || 0} 回</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold text-gray-500">累計与えた負荷量</div>
+                <div class="text-sm font-black text-[#D92534]">${(entry.totalFed || 0).toLocaleString()} kg</div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 10. UI RENDERING — SETTINGS & MANAGEMENT TAB (設定/管理)
+    // =========================================================================
+    function renderSettings() {
+      const stats = getSummaryStats();
+      const proEnabled = !!state.settings.proteinBarEnabled;
+
+      return `
+        <div class="bg-[#D92534] text-white px-4 pt-3.5 pb-4 rounded-b-3xl shadow-md">
+          <div class="flex items-center justify-between">
+            <h1 class="text-base font-black">⚙️ 設定・データ管理</h1>
+            <span class="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">${APP_VERSION}</span>
+          </div>
+          <p class="text-xs text-white/85 mt-1">アプリの最新版更新・プロテインバー設定・バックアップ管理</p>
+        </div>
+
+        <div class="p-3.5 space-y-3.5">
+          <!-- Force App Update (Cache Busting Reload without deleting icon/data) -->
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/80 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🔄</span>
+              <div>
+                <h2 class="text-sm font-black text-gray-900">アプリを最新版に更新</h2>
+                <p class="text-[11px] text-gray-500">ホーム画面のアイコンや記録データを消さずに、GitHub上の最新プログラムを再読み込みします。</p>
+              </div>
+            </div>
+            <button onclick="forceAppUpdate()" class="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-sm flex items-center justify-center gap-2 active:scale-97">
+              <span>🔄</span>
+              <span>キャッシュを破棄して最新版に更新する</span>
+            </button>
+          </div>
+
+          <!-- Protein Bar (Cheat/Test Feed Toggle) -->
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🍫</span>
+                <div>
+                  <h2 class="text-sm font-black text-gray-900">プロテインバー（テスト給餌バー）</h2>
+                  <p class="text-[11px] text-gray-500">ONにするとホーム画面にテスト給餌や卵変更ボタンが表示されます。</p>
+                </div>
+              </div>
+              <button onclick="toggleProteinBarSetting()" class="w-14 h-8 rounded-full p-1 transition-colors shrink-0 ${proEnabled ? 'bg-amber-500' : 'bg-gray-300'}">
+                <div class="w-6 h-6 rounded-full bg-white shadow-sm transition-transform ${proEnabled ? 'translate-x-6' : 'translate-x-0'}"></div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Backup Export & Import -->
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/80 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">💾</span>
+              <div>
+                <h2 class="text-sm font-black text-gray-900">データバックアップ（JSON）</h2>
+                <p class="text-[11px] text-gray-500">機種変更やブラウザデータ消去に備えてファイルに保存・復元できます。</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="exportBackupJSON()" class="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs flex items-center justify-center gap-1.5 active:scale-97">
+                <span>📤</span>
+                <span>ファイル保存</span>
+              </button>
+              <button onclick="triggerImportFile()" class="py-3 px-3 rounded-2xl bg-gray-800 hover:bg-gray-900 text-white font-black text-xs shadow-xs flex items-center justify-center gap-1.5 active:scale-97">
+                <span>📥</span>
+                <span>ファイル読込</span>
+              </button>
+            </div>
+            <div class="bg-gray-50 rounded-2xl p-3 text-[11px] text-gray-600 flex justify-between font-bold">
+              <span>記録日数: ${stats.totalDays}日</span>
+              <span>総負荷量: ${(stats.volTotal / 1000).toFixed(2)}t</span>
+              <span>図鑑: ${Object.keys(state.album).length}/31種</span>
+            </div>
+          </div>
+
+          <!-- Danger Zone: Reset Data -->
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-red-100 space-y-2">
+            <h2 class="text-xs font-black text-red-600">データ初期化</h2>
+            <p class="text-[11px] text-gray-500">すべての筋トレ記録・モンスター・図鑑を初期状態に戻します。</p>
+            <button onclick="confirmResetAllData()" class="w-full py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-extrabold text-xs border border-red-200 active:scale-97">
+              すべてのデータをリセットする
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function toggleProteinBarSetting() {
+      state.settings.proteinBarEnabled = !state.settings.proteinBarEnabled;
+      saveState();
+      renderApp();
+      showToast(state.settings.proteinBarEnabled ? '🍫 プロテインバーをONにしました' : 'プロテインバーをOFFにしました');
+    }
+
+    async function forceAppUpdate() {
+      showToast('🔄 最新版を確認して再読み込みします...');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (e) {
+        console.warn('Cache cleanup warning:', e);
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', Date.now().toString());
+      window.location.replace(url.toString());
+    }
+
+    function exportBackupJSON() {
+      try {
+        const dataStr = JSON.stringify(state, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kintore_ikusei_backup_${todayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('📤 バックアップファイルを保存しました！');
+      } catch (e) {
+        showToast('バックアップの書き出しに失敗しました');
+      }
+    }
+
+    function triggerImportFile() {
+      const inp = document.getElementById('import-file-input');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.workouts || !parsed.pet) {
+            showToast('無効なバックアップファイルです');
+            return;
+          }
+          state = parsed;
+          if (!state.settings) state.settings = { proteinBarEnabled: false, forceNextSecret: false };
+          if (!state.bodyMetrics) state.bodyMetrics = {};
+          if (!state.album) state.album = {};
+          saveState();
+          renderApp();
+          showToast('📥 バックアップからデータを復元しました！');
+        } catch (err) {
+          showToast('ファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetAllData() {
+      openConfirmModal(
+        '本当にデータを初期化しますか？',
+        'これまでの筋トレ記録、育成中のモンスター、図鑑データがすべて削除されます（バックアップ済みかご確認ください）。',
+        '初期化する',
+        () => {
+          state = createCleanState();
+          saveState();
+          renderApp();
+          showToast('データを初期状態にリセットしました');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 11. OVERLAY SCREENS: MULTI-STACK NAVIGATION, LOG, PICKER, STRENGTH & CARDIO EDITORS
     // =========================================================================
     function getCurrentOverlay() {
       return ui.overlayStack.length > 0 ? ui.overlayStack[ui.overlayStack.length - 1] : null;
@@ -1726,7 +2073,8 @@
     function closeAllOverlays() {
       stopIntervalTimer(false);
       ui.overlayStack = [];
-      document.getElementById('overlay-root').classList.add('hidden');
+      const root = document.getElementById('overlay-root');
+      if (root) root.classList.add('hidden');
       syncWorkoutVolumeToPool();
       saveState();
       renderApp();
@@ -1762,7 +2110,6 @@
       }, true);
     }
 
-    // Interval Timer Controls (Strength Editor)
     function playTimerBeep() {
       try {
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
@@ -1862,9 +2209,7 @@
         panel.classList.remove('slide-in-right');
       }
 
-      // -----------------------------------------------------------------------
       // SCREEN A: DAILY WORKOUT LOG
-      // -----------------------------------------------------------------------
       if (cur.type === 'log') {
         const dateStr = cur.date;
         const dayObj = state.workouts[dateStr] || { date: dateStr, exercises: [] };
@@ -2005,19 +2350,17 @@
             </div>
           </div>
 
-          <div class="flex-1 overflow-y-auto p-3.5 pb-24">
+          <div class="flex-1 overflow-y-auto p-3.5 pb-28">
             ${exCardsHtml}
           </div>
 
-          <button onclick="openExercisePicker('${dateStr}', false)" class="fixed bottom-6 right-5 w-14 h-14 rounded-full bg-[#22C55E] hover:bg-green-600 text-white shadow-xl flex items-center justify-center text-3xl font-light active:scale-90 z-50">
+          <button onclick="openExercisePicker('${dateStr}', false)" class="fixed bottom-20 right-5 w-14 h-14 rounded-full bg-[#22C55E] hover:bg-green-600 text-white shadow-xl flex items-center justify-center text-3xl font-light active:scale-90 z-50">
             +
           </button>`;
         return;
       }
 
-      // -----------------------------------------------------------------------
       // SCREEN B: EXERCISE PICKER
-      // -----------------------------------------------------------------------
       if (cur.type === 'picker') {
         const { date, editMode } = cur;
         const bodyParts = Object.keys(state.catalog);
@@ -2072,15 +2415,13 @@
               部位・種目を追加
             </button>
           </div>
-          <div class="flex-1 overflow-y-auto p-3.5 pb-16">
+          <div class="flex-1 overflow-y-auto p-3.5 pb-24">
             ${sectionsHtml}
           </div>`;
         return;
       }
 
-      // -----------------------------------------------------------------------
-      // SCREEN C: STRENGTH EXERCISE EDITOR (DEDICATED FULL-SCREEN PAGE)
-      // -----------------------------------------------------------------------
+      // SCREEN C: STRENGTH EXERCISE EDITOR
       if (cur.type === 'strength_edit') {
         const { date, exId } = cur;
         const dayObj = state.workouts[date];
@@ -2128,11 +2469,8 @@
             <div class="bg-white rounded-2xl p-3 border border-gray-200/80 shadow-2xs space-y-2">
               <div class="flex items-center gap-1.5">
                 <span class="w-5 text-sm font-black text-gray-700 shrink-0">${sIdx + 1}</span>
-
-                <!-- Copy prev set value button -->
                 <button onclick="copyPrevSetToCurrent('${date}', ${exIdx}, ${sIdx})" title="直前/前回の値をコピー" class="w-7 h-7 rounded-full bg-red-100 text-[#D92534] flex items-center justify-center text-xs font-black shrink-0 active:scale-90">↩</button>
 
-                <!-- Weight Input with clear X -->
                 <div class="flex-1 flex items-center border-b-2 border-gray-300 focus-within:border-[#D92534] pb-0.5 min-w-0">
                   <input type="text" inputmode="decimal" value="${dispWeight}" placeholder="0"
                     onchange="updateStrengthSetField('${date}', ${exIdx}, ${sIdx}, 'weight', this.value)"
@@ -2141,7 +2479,6 @@
                   <span class="text-[11px] font-bold text-gray-500 ml-1 shrink-0">${isLbs ? 'lbs' : 'kg'}</span>
                 </div>
 
-                <!-- Reps Input with clear X -->
                 <div class="w-24 flex items-center border-b-2 border-gray-300 focus-within:border-[#D92534] pb-0.5 shrink-0">
                   <input type="text" inputmode="numeric" value="${s.reps === '' ? '' : (s.reps ?? '')}" placeholder="0"
                     onchange="updateStrengthSetField('${date}', ${exIdx}, ${sIdx}, 'reps', this.value)"
@@ -2150,7 +2487,6 @@
                   <span class="text-[11px] font-bold text-gray-500 ml-1 shrink-0">回</span>
                 </div>
 
-                <!-- RM & Assisted Check & Delete -->
                 <div class="flex flex-col items-end shrink-0 ml-1">
                   <span class="text-[10px] font-bold text-gray-500 whitespace-nowrap">${rmKg > 0 ? dispRM : '-'}</span>
                   <div class="flex items-center gap-1 mt-0.5">
@@ -2162,7 +2498,6 @@
                 </div>
               </div>
 
-              <!-- Per-Set Memo -->
               <div class="flex items-center gap-2 pl-6">
                 <input type="text" value="${(s.memo || '').replace(/"/g, '&quot;')}" placeholder="メモ（フォーム・意識・補助など）"
                   onchange="updateStrengthSetField('${date}', ${exIdx}, ${sIdx}, 'memo', this.value)"
@@ -2172,7 +2507,6 @@
         }).join('');
 
         panel.innerHTML = `
-          <!-- Fixed Red Header -->
           <div class="bg-[#D92534] text-white px-3.5 pb-3 safe-header flex items-center justify-between gap-2 shrink-0 shadow-md">
             <button onclick="popOverlay()" class="back-pill-btn shrink-0">‹ 戻る</button>
             <span class="text-base font-black truncate text-center flex-1">${ex.name}</span>
@@ -2182,7 +2516,6 @@
             </button>
           </div>
 
-          <!-- Sub-bar: Best Record Trophy + Interval Timer -->
           <div class="bg-white border-b border-gray-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
               <div class="w-9 h-9 rounded-full bg-amber-50 border-2 border-amber-400 flex items-center justify-center text-lg shrink-0">🏆</div>
@@ -2206,7 +2539,6 @@
             </div>
           </div>
 
-          <!-- Scrollable Body -->
           <div class="flex-1 overflow-y-auto p-3.5 pb-28 space-y-3">
             ${lastRecordHtml}
             <div class="space-y-2.5">
@@ -2214,16 +2546,13 @@
             </div>
           </div>
 
-          <!-- Floating Green + Button -->
-          <button onclick="addSetInEditor('${date}', ${exIdx}, false)" class="fixed bottom-6 right-5 w-14 h-14 rounded-full bg-[#22C55E] hover:bg-green-600 text-white shadow-xl flex items-center justify-center text-3xl font-light active:scale-90 z-50">
+          <button onclick="addSetInEditor('${date}', ${exIdx}, false)" class="fixed bottom-20 right-5 w-14 h-14 rounded-full bg-[#22C55E] hover:bg-green-600 text-white shadow-xl flex items-center justify-center text-3xl font-light active:scale-90 z-50">
             +
           </button>`;
         return;
       }
 
-      // -----------------------------------------------------------------------
-      // SCREEN D: CARDIO EXERCISE EDITOR (WALKING / RUNNING / BIKE)
-      // -----------------------------------------------------------------------
+      // SCREEN D: CARDIO EXERCISE EDITOR
       if (cur.type === 'cardio_edit') {
         const { date, exId } = cur;
         const dayObj = state.workouts[date];
@@ -2289,7 +2618,7 @@
             ${setsHtml}
           </div>
 
-          <button onclick="addSetInEditor('${date}', ${exIdx}, true)" class="fixed bottom-6 right-5 w-14 h-14 rounded-full bg-[#22C55E] hover:bg-green-600 text-white shadow-xl flex items-center justify-center text-3xl font-light active:scale-90 z-50">
+          <button onclick="addSetInEditor('${date}', ${exIdx}, true)" class="fixed bottom-20 right-5 w-14 h-14 rounded-full bg-[#22C55E] hover:bg-green-600 text-white shadow-xl flex items-center justify-center text-3xl font-light active:scale-90 z-50">
             +
           </button>`;
         return;
@@ -2386,7 +2715,6 @@
       const val = field === 'memo' ? rawVal : String(rawVal).trim();
       setObj[field] = val;
 
-      // Auto-calculate pace (min/km) helper when both distance and duration are provided
       if (field === 'distance' || field === 'duration') {
         const d = Number(setObj.distance);
         const t = Number(setObj.duration);
@@ -2506,7 +2834,6 @@
       syncWorkoutVolumeToPool();
       saveState();
 
-      // Replace picker on stack with the dedicated editor so "Back" goes to Daily Log
       if (getCurrentOverlay()?.type === 'picker') {
         ui.overlayStack.pop();
       }
@@ -2517,7 +2844,7 @@
     function deleteCatalogExercise(bp, idx) {
       state.catalog[bp].splice(idx, 1);
       saveState();
-      renderOverlay();
+      renderOverlay(false);
     }
 
     function moveCatalogExercise(bp, idx, dir) {
@@ -2526,7 +2853,7 @@
       if (target < 0 || target >= arr.length) return;
       [arr[idx], arr[target]] = [arr[target], arr[idx]];
       saveState();
-      renderOverlay();
+      renderOverlay(false);
     }
 
     function openAddCustomExerciseModal(defaultBodyPart) {
@@ -2574,12 +2901,12 @@
       if (!state.catalog[bp].includes(ex)) state.catalog[bp].push(ex);
       saveState();
       closeModal();
-      renderOverlay();
+      renderOverlay(false);
       showToast(`「${bp}：${ex}」を登録しました！`);
     }
 
     // =========================================================================
-    // 11. MODALS & TOASTS
+    // 12. MODALS & TOASTS
     // =========================================================================
     function openEvolutionModal(sp, oldStage, newStage) {
       const isSecret = !!sp.secret;
@@ -2600,7 +2927,6 @@
               <span class="text-xs font-extrabold text-gray-500">${STAGE_LABELS[oldStage]} → <span class="text-[#D92534] font-black">${STAGE_LABELS[newStage]}</span></span>
             </div>
 
-            <!-- Before & After Comparison -->
             <div class="grid grid-cols-11 items-center bg-gradient-to-b from-amber-50/80 to-red-50/40 rounded-2xl py-3 px-2 border border-amber-100">
               <div class="col-span-4 flex flex-col items-center opacity-75">
                 ${renderCharacterSVG(sp.id, oldStage, { size: 76 })}
@@ -2645,7 +2971,8 @@
     }
 
     function closeModal() {
-      document.getElementById('modal-root').classList.add('hidden');
+      const modal = document.getElementById('modal-root');
+      if (modal) modal.classList.add('hidden');
     }
 
     let toastTimer = null;
@@ -2663,9 +2990,7 @@
     }
 
     // =========================================================================
-    // 12. NAVIGATION & BOOTSTRAP
-    // =========================================================================
-    // 12. SWIPE-TO-BACK GESTURE, NAVIGATION & BOOTSTRAP
+    // 13. SWIPE-TO-BACK GESTURE, NAVIGATION & BOOTSTRAP
     // =========================================================================
     function initSwipeBackGesture() {
       const panel = document.getElementById('overlay-panel');
@@ -2731,16 +3056,36 @@
     }
 
     function switchTab(tab) {
+      // Ensure any open overlays and modals are cleanly closed before switching tabs
+      stopIntervalTimer(false);
+      if (ui.overlayStack.length > 0) {
+        ui.overlayStack = [];
+        const overlayRoot = document.getElementById('overlay-root');
+        if (overlayRoot) overlayRoot.classList.add('hidden');
+        syncWorkoutVolumeToPool();
+        saveState();
+      }
+      closeModal();
+
       ui.tab = tab;
       renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function renderApp() {
       const container = document.getElementById('app-content');
-      if (ui.tab === 'home') container.innerHTML = renderHome();
-      else if (ui.tab === 'history') container.innerHTML = renderHistory();
-      else if (ui.tab === 'album') container.innerHTML = renderAlbum();
-      else if (ui.tab === 'settings') container.innerHTML = renderSettings();
+      if (!container) return;
+      try {
+        if (ui.tab === 'home') container.innerHTML = renderHome();
+        else if (ui.tab === 'history') container.innerHTML = renderHistory();
+        else if (ui.tab === 'body') container.innerHTML = renderBodyComp();
+        else if (ui.tab === 'album') container.innerHTML = renderAlbum();
+        else if (ui.tab === 'settings') container.innerHTML = renderSettings();
+        else container.innerHTML = renderHome();
+      } catch (err) {
+        console.error('Render error:', err);
+        container.innerHTML = `<div class="p-6 text-center text-sm text-red-600 font-bold">画面の表示中にエラーが発生しました: ${err.message}</div>`;
+      }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === ui.tab;
