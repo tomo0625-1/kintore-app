@@ -263,18 +263,20 @@
       <div id="toast-inner" class="bg-gray-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap"></div>
     </div>
   </div>
-// === No.1 炎・格闘タイプ（ヒノザル → ブレイズコング → イグニス・カイザー） ===
+
+  <script>
+    // === No.1 炎・格闘タイプ（ヒノザル → ブレイズコング → イグニス・カイザー） ===
 const CUSTOM_MONSTER_01_META = {
   child: { name: 'ヒノザル', title: '種火の子ザル' },
   youth: { name: 'ブレイズコング', title: '燃拳の格闘家' },
   adult: { name: 'イグニス・カイザー', title: '火山纏う覇王' }
 };
 
-function renderCustomMonster01(stage) {
+function renderCustomMonster01(stage, size = 136) {
   // 子ども：ヒノザル（愛らしい2頭身・大きな耳・種火・丸まった尻尾）
   if (stage === 'child') {
     return `
-    <svg viewBox="0 0 200 200" class="w-full h-full overflow-visible">
+   <svg width="${size}" height="${size}" viewBox="0 0 200 200" class="overflow-visible select-none">
       <defs>
         <radialGradient id="c1Fur" cx="45%" cy="35%" r="65%">
           <stop offset="0%" stop-color="#FF7A45"/>
@@ -514,7 +516,6 @@ function renderCustomMonster01(stage) {
     </g>
   </svg>`;
 }
-  <script>
     // =========================================================================
     // 1. CONSTANTS & 31 DRAMATIC-EVOLUTION SPECIES DATA
     // =========================================================================
@@ -1096,7 +1097,7 @@ function renderCustomMonster01(stage) {
       const arch = sp.archetype;
 
       const filterStyle = silhouette ? 'filter: brightness(0) opacity(0.26);' : '';
-if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage);
+if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size);
       if (stage === 'egg') {
         const crackVisible = progress >= 0.6;
         const elemBadge = sp.element === 'fire'
