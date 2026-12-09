@@ -865,6 +865,7 @@ const DEFAULT_ROUTINES = [
       dayObj.exercises.forEach(ex => {
         const cardio = isCardioExercise(ex);
         (ex.sets || []).forEach(s => {
+          if (s.done === false) return;
           setCount++;
           if (!cardio) {
             const r = Number(s.reps);
@@ -922,17 +923,19 @@ const DEFAULT_ROUTINES = [
       return { maxWeight, maxRM };
     }
 
-    function syncWorkoutVolumeToPool() {
+  function syncWorkoutVolumeToPool() {
       let totalVol = 0;
       Object.values(state.workouts).forEach(w => {
         totalVol += calcDayStats(w).volume;
       });
-      if (totalVol > state.volumePool.creditedWorkoutVolume) {
-        const delta = totalVol - state.volumePool.creditedWorkoutVolume;
+      const delta = totalVol - state.volumePool.creditedWorkoutVolume;
+      if (delta > 0) {
         state.volumePool.pendingFeedVolume += delta;
         state.volumePool.creditedWorkoutVolume = totalVol;
-      } else if (totalVol < state.volumePool.creditedWorkoutVolume) {
-        state.volumePool.creditedWorkoutVolume = totalVol;
+      } else if (delta < 0) {
+        const clawback = Math.min(state.volumePool.pendingFeedVolume, -delta);
+        state.volumePool.pendingFeedVolume -= clawback;
+        state.volumePool.creditedWorkoutVolume -= clawback;
       }
     }
 
@@ -2434,7 +2437,7 @@ function deleteBodyMetric(dateStr) {
         const setCount = Math.max(1, Number(item.sets) || 3);
         const setsArr = [];
 
-       if (cardio) {
+      if (cardio) {
           const lastRec = getLastRecordForExercise(item.name, dateStr);
           const refSet = lastRec && lastRec.exercise.sets[0] ? lastRec.exercise.sets[0] : {};
           for (let i = 0; i < setCount; i++) {
@@ -2444,7 +2447,8 @@ function deleteBodyMetric(dateStr) {
               incline: refSet.incline ?? '',
               pace: refSet.pace ?? '',
               calories: '',
-              memo: refSet.memo ?? ''
+              memo: refSet.memo ?? '',
+              done: false
             });
           }
         } else {
@@ -2457,7 +2461,8 @@ function deleteBodyMetric(dateStr) {
               weight: refSet.weight ?? 20,
               reps: refSet.reps ?? 10,
               assisted: false,
-              memo: ''
+              memo: '',
+              done: false
             });
           }
         }
@@ -3032,10 +3037,15 @@ ${renderRoutineSettingsCard()}
                   const pacePart = (s.pace !== '' && s.pace !== undefined && s.pace !== null) ? `${s.pace}min/km` : '';
                   const calPart = (s.calories !== '' && s.calories !== undefined && s.calories !== null) ? `${s.calories}kcal` : '';
                   const subInfo = [inclinePart, pacePart, calPart].filter(Boolean).join(' / ') || '-';
+                  const isDone = s.done !== false;
                   return `
-                    <div onclick="openExerciseEditor('${dateStr}', '${ex.id}')" class="px-3 py-2.5 border-b border-gray-100 active:bg-red-50/40 cursor-pointer">
+                    <div onclick="openExerciseEditor('${dateStr}', '${ex.id}')" class="px-3 py-2.5 border-b border-gray-100 active:bg-red-50/40 cursor-pointer ${isDone ? '' : 'bg-gray-50/60 opacity-65'}">
                       <div class="grid grid-cols-12 items-center text-sm">
-                        <div class="col-span-2 font-extrabold text-gray-700">${sIdx + 1}</div>
+                        <div class="col-span-2 flex items-center gap-1" onclick="event.stopPropagation()">
+                          <button onclick="toggleSetDone('${dateStr}', ${exIdx}, ${sIdx})" class="px-1.5 py-0.5 rounded text-[10px] font-black ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-500'}">
+                            ${isDone ? '✓完了' : '予定'}
+                          </button>
+                        </div>
                         <div class="col-span-3 text-center font-black text-gray-900">${distTxt}</div>
                         <div class="col-span-3 text-center font-black text-gray-900">${durTxt}</div>
                         <div class="col-span-3 text-right text-[11px] font-bold text-gray-600 leading-tight">${subInfo}</div>
@@ -3058,17 +3068,21 @@ ${renderRoutineSettingsCard()}
                     <div class="col-span-1"></div>
                   </div>`;
                 rowsHtml = (ex.sets || []).map((s, sIdx) => {
-                  const wt = Number(s.weight) || 0;
+                const wt = Number(s.weight) || 0;
                   const lbs = (wt * 2.20462).toFixed(2);
                   const rm = calcRM(s.weight, s.reps);
+                  const isDone = s.done !== false;
                   return `
-                    <div onclick="openExerciseEditor('${dateStr}', '${ex.id}')" class="px-3 py-2.5 border-b border-gray-100 active:bg-red-50/40 cursor-pointer">
+                    <div onclick="openExerciseEditor('${dateStr}', '${ex.id}')" class="px-3 py-2.5 border-b border-gray-100 active:bg-red-50/40 cursor-pointer ${isDone ? '' : 'bg-gray-50/60 opacity-65'}">
                       <div class="grid grid-cols-12 items-center text-sm">
-                        <div class="col-span-1 font-extrabold text-gray-700">${sIdx + 1}</div>
-                        <div class="col-span-5 text-center">
+                        <div class="col-span-2 flex items-center gap-1" onclick="event.stopPropagation()">
+                          <button onclick="toggleSetDone('${dateStr}', ${exIdx}, ${sIdx})" class="px-1.5 py-0.5 rounded text-[10px] font-black ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-500'}">
+                            ${isDone ? '✓完了' : '予定'}
+                          </button>
+                        </div>
+                        <div class="col-span-4 text-center">
                           <span class="font-black text-base text-gray-900">${wt.toFixed(1)}</span>
                           <span class="text-[11px] font-bold text-gray-500">Kg</span>
-                          <span class="text-[9px] text-gray-400 ml-1">${lbs}Lbs</span>
                         </div>
                         <div class="col-span-2 text-center">
                           <span class="font-black text-base text-gray-900">${s.reps || 0}</span>
@@ -3272,6 +3286,9 @@ ${renderRoutineSettingsCard()}
           return `
             <div class="bg-white rounded-2xl p-3 border border-gray-200/80 shadow-2xs space-y-2">
               <div class="flex items-center gap-1.5">
+              <button onclick="toggleSetDone('${date}', ${exIdx}, ${sIdx})" class="px-2 py-1 rounded-lg text-[10px] font-black shrink-0 ${s.done !== false ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-600'}">
+                  ${s.done !== false ? '✓完了' : '予定'}
+                </button>
                 <span class="w-5 text-sm font-black text-gray-700 shrink-0">${sIdx + 1}</span>
                 <button onclick="copyPrevSetToCurrent('${date}', ${exIdx}, ${sIdx})" title="直前/前回の値をコピー" class="w-7 h-7 rounded-full bg-red-100 text-[#D92534] flex items-center justify-center text-xs font-black shrink-0 active:scale-90">↩</button>
 
@@ -3371,6 +3388,9 @@ ${renderRoutineSettingsCard()}
           <div class="bg-white rounded-2xl overflow-hidden shadow-xs border border-gray-200/80 mb-3.5">
             <div class="bg-[#D92534] text-white px-4 py-2 flex items-center justify-between">
               <span class="text-sm font-black">Set ${sIdx + 1}</span>
+              <button onclick="toggleSetDone('${date}', ${exIdx}, ${sIdx})" class="px-2 py-0.5 rounded-full text-[11px] font-black ${s.done !== false ? 'bg-emerald-500 text-white' : 'bg-white/25 text-white'}">
+                  ${s.done !== false ? '✓ 完了済' : '予定（タップで完了）'}
+                </button>
               <span class="text-[11px] font-black bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full">⚡ +${calcSetVolume(s, true).toLocaleString()} kg</span>
               <button onclick="deleteSetInEditor('${date}', ${exIdx}, ${sIdx})" class="text-xs font-bold bg-black/20 px-2.5 py-0.5 rounded-full">削除</button>
             </div>
@@ -3459,6 +3479,7 @@ ${renderRoutineSettingsCard()}
         const cleaned = String(rawVal).trim();
         setObj.reps = cleaned === '' ? '' : Math.max(0, parseInt(cleaned, 10) || 0);
       }
+      setObj.done = true;
       dayObj.updatedAt = Date.now();
       syncWorkoutVolumeToPool();
       saveState();
@@ -3468,7 +3489,16 @@ ${renderRoutineSettingsCard()}
     function clearStrengthSetField(dateStr, exIdx, sIdx, field) {
       updateStrengthSetField(dateStr, exIdx, sIdx, field, '');
     }
-
+function toggleSetDone(dateStr, exIdx, sIdx) {
+      const dayObj = state.workouts[dateStr];
+      if (!dayObj || !dayObj.exercises[exIdx]) return;
+      const setObj = dayObj.exercises[exIdx].sets[sIdx];
+      setObj.done = (setObj.done === false) ? true : false;
+      dayObj.updatedAt = Date.now();
+      syncWorkoutVolumeToPool();
+      saveState();
+      renderOverlay(false);
+    }
     function toggleSetAssisted(dateStr, exIdx, sIdx) {
       const dayObj = state.workouts[dateStr];
       if (!dayObj || !dayObj.exercises[exIdx]) return;
@@ -3537,6 +3567,8 @@ ${renderRoutineSettingsCard()}
           setObj.pace = String(Math.round((t / d) * 10) / 10);
         }
       }
+      setObj.done = true;
+      syncWorkoutVolumeToPool();
       dayObj.updatedAt = Date.now();
       saveState();
       renderOverlay(false);
@@ -3628,7 +3660,7 @@ ${renderRoutineSettingsCard()}
       const cardio = bodyPart === '有酸素運動' || ['ウォーキング', 'ランニング', 'エアロバイク'].includes(exName);
       const newId = `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
-      let initialSets;
+     let initialSets;
       if (cardio) {
         const lastRec = getLastRecordForExercise(exName, dateStr);
         const refSet = lastRec && lastRec.exercise.sets[0] ? lastRec.exercise.sets[0] : {};
@@ -3638,7 +3670,8 @@ ${renderRoutineSettingsCard()}
           incline: refSet.incline ?? '',
           pace: refSet.pace ?? '',
           calories: '',
-          memo: refSet.memo ?? ''
+          memo: refSet.memo ?? '',
+          done: false
         }];
       } else {
         let defaultW = 20, defaultR = 10;
@@ -3647,7 +3680,7 @@ ${renderRoutineSettingsCard()}
           defaultW = lastRec.exercise.sets[0].weight;
           defaultR = lastRec.exercise.sets[0].reps;
         }
-        initialSets = [{ weight: defaultW, reps: defaultR, assisted: false, memo: '' }];
+        initialSets = [{ weight: defaultW, reps: defaultR, assisted: false, memo: '', done: false }];
       }
 
       state.workouts[dateStr].exercises.push({
