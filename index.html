@@ -580,6 +580,7 @@ const DEFAULT_ROUTINES = [
           { bodyPart: '肩', name: 'ショルダープレス', sets: 3 },
           { bodyPart: '肩', name: 'サイドレイズ', sets: 3 },
           { bodyPart: '腕', name: 'トライセプスエクステンション', sets: 3 }
+          { bodyPart: '有酸素運動', name: 'ウォーキング', sets: 1 }
         ]
       },
       {
@@ -591,6 +592,7 @@ const DEFAULT_ROUTINES = [
           { bodyPart: '背中', name: 'リアデルトフライ', sets: 3 },
           { bodyPart: '腕', name: 'ケーブルカール', sets: 3 },
           { bodyPart: '腹筋', name: 'アブドミナル', sets: 3 }
+          { bodyPart: '有酸素運動', name: 'ウォーキング', sets: 1 }
         ]
       }
     ];
@@ -2244,9 +2246,18 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
         const setCount = Math.max(1, Number(item.sets) || 3);
         const setsArr = [];
 
-        if (cardio) {
+       if (cardio) {
+          const lastRec = getLastRecordForExercise(item.name, dateStr);
+          const refSet = lastRec && lastRec.exercise.sets[0] ? lastRec.exercise.sets[0] : {};
           for (let i = 0; i < setCount; i++) {
-            setsArr.push({ distance: '', duration: '', pace: '', calories: '', memo: '' });
+            setsArr.push({
+              distance: refSet.distance ?? '',
+              duration: refSet.duration ?? '15',
+              incline: refSet.incline ?? '',
+              pace: refSet.pace ?? '',
+              calories: '',
+              memo: refSet.memo ?? ''
+            });
           }
         } else {
           const lastRec = getLastRecordForExercise(item.name, dateStr);
@@ -2815,9 +2826,10 @@ ${renderRoutineSettingsCard()}
                 rowsHtml = (ex.sets || []).map((s, sIdx) => {
                   const distTxt = (s.distance !== '' && s.distance !== undefined && s.distance !== null) ? `${s.distance} km` : '- km';
                   const durTxt = (s.duration !== '' && s.duration !== undefined && s.duration !== null) ? `${s.duration} min` : '- min';
+                  const inclinePart = (s.incline !== '' && s.incline !== undefined && s.incline !== null) ? `傾斜${s.incline}°` : '';
                   const pacePart = (s.pace !== '' && s.pace !== undefined && s.pace !== null) ? `${s.pace}min/km` : '';
                   const calPart = (s.calories !== '' && s.calories !== undefined && s.calories !== null) ? `${s.calories}kcal` : '';
-                  const subInfo = [pacePart, calPart].filter(Boolean).join(' / ') || '-';
+                  const subInfo = [inclinePart, pacePart, calPart].filter(Boolean).join(' / ') || '-';
                   return `
                     <div onclick="openExerciseEditor('${dateStr}', '${ex.id}')" class="px-3 py-2.5 border-b border-gray-100 active:bg-red-50/40 cursor-pointer">
                       <div class="grid grid-cols-12 items-center text-sm">
@@ -3172,6 +3184,13 @@ ${renderRoutineSettingsCard()}
                 <span class="w-16 text-right text-sm font-bold text-gray-500">min</span>
               </div>
               <div class="flex items-center px-4 py-3 gap-3">
+                <span class="text-lg w-6 text-center text-[#D92534]">📐</span>
+                <input type="text" inputmode="decimal" value="${s.incline ?? ''}" placeholder="傾斜（角度）"
+                  onchange="updateCardioSetField('${date}', ${exIdx}, ${sIdx}, 'incline', this.value)"
+                  class="flex-1 text-center font-black text-base text-gray-900 focus:outline-none" />
+                <span class="w-16 text-right text-sm font-bold text-gray-500">° / %</span>
+              </div>
+              <div class="flex items-center px-4 py-3 gap-3">
                 <span class="text-lg w-6 text-center text-[#D92534]">🏃</span>
                 <input type="text" inputmode="decimal" value="${s.pace ?? ''}" placeholder="ペース / 速度"
                   onchange="updateCardioSetField('${date}', ${exIdx}, ${sIdx}, 'pace', this.value)"
@@ -3403,7 +3422,16 @@ ${renderRoutineSettingsCard()}
 
       let initialSets;
       if (cardio) {
-        initialSets = [{ distance: '', duration: '', pace: '', calories: '', memo: '' }];
+        const lastRec = getLastRecordForExercise(exName, dateStr);
+        const refSet = lastRec && lastRec.exercise.sets[0] ? lastRec.exercise.sets[0] : {};
+        initialSets = [{
+          distance: refSet.distance ?? '',
+          duration: refSet.duration ?? '15',
+          incline: refSet.incline ?? '',
+          pace: refSet.pace ?? '',
+          calories: '',
+          memo: refSet.memo ?? ''
+        }];
       } else {
         let defaultW = 20, defaultR = 10;
         const lastRec = getLastRecordForExercise(exName, dateStr);
