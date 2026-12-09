@@ -845,7 +845,13 @@ const DEFAULT_ROUTINES = [
     }
 
     function calcSetVolume(s, isCardio = false) {
-      if (isCardio || !s) return 0;
+      if (!s) return 0;
+      if (isCardio) {
+        const dur = Number(s.duration);
+        if (!Number.isFinite(dur) || dur <= 0) return 0;
+        const inc = Math.max(0, Number(s.incline) || 0);
+        return Math.round(dur * (10 + inc) * 10);
+      }
       const w = Number(s.weight);
       const r = Number(s.reps);
       if (!Number.isFinite(w) || !Number.isFinite(r) || w <= 0 || r <= 0) return 0;
@@ -862,8 +868,8 @@ const DEFAULT_ROUTINES = [
           if (!cardio) {
             const r = Number(s.reps);
             if (Number.isFinite(r) && r > 0) repCount += r;
-            volume += calcSetVolume(s, false);
           }
+          volume += calcSetVolume(s, cardio);
         });
       });
       return { exCount: dayObj.exercises.length, setCount, repCount, volume };
@@ -970,7 +976,63 @@ const DEFAULT_ROUTINES = [
       const remH = hours % 24;
       return remH > 0 ? `${days}日${remH}時間前` : `${days}日前`;
     }
+// =========================================================================
+    // SMART ROUTINE NAVI & AUTO REST TIMER
+    // =========================================================================
+    function getNextRoutineGuide(targetDateStr = todayKey()) {
+      const routines = state.routines || [];
+      const routineA = routines.find(r => r.id === 'routine_a') || routines[0];
+      const routineB = routines.find(r => r.id === 'routine_b') || routines[1];
+      if (!routineA || !routineB) return null;
 
+      const pastDates = Object.keys(state.workouts)
+        .filter(d => d < targetDateStr && calcDayStats(state.workouts[d]).setCount > 0)
+        .sort()
+        .reverse();
+
+      if (pastDates.length === 0) {
+        return {
+          lastDate: null,
+          lastLabel: '初回',
+          nextRoutine: routineA,
+          nextSub: '押す日：胸・肩・三頭',
+          reason: 'まずは基本の押す日からスタート！'
+        };
+      }
+
+      const lastDate = pastDates[0];
+      const lastExs = state.workouts[lastDate].exercises || [];
+      const aNames = new Set((routineA.items || []).filter(i => !isCardioExercise(i)).map(i => i.name));
+      const bNames = new Set((routineB.items || []).filter(i => !isCardioExercise(i)).map(i => i.name));
+
+      let scoreA = 0, scoreB = 0;
+      lastExs.forEach(ex => {
+        if (isCardioExercise(ex)) return;
+        if (aNames.has(ex.name) || ['胸', '肩'].includes(ex.bodyPart)) scoreA++;
+        if (bNames.has(ex.name) || ex.bodyPart === '背中') scoreB++;
+      });
+
+      const wasA = scoreA >= scoreB;
+      return {
+        lastDate,
+        lastLabel: wasA ? routineA.name : routineB.name,
+        nextRoutine: wasA ? routineB : routineA,
+        nextSub: wasA ? '引く日：背中・肩後・二頭・腹' : '押す日：胸・肩・三頭',
+        reason: `前回(${lastDate.slice(5).replace('-', '/')})は${wasA ? routineA.name : routineB.name}`
+      };
+    }
+
+    function getRecommendedRestSeconds(ex) {
+      if (!ex) return 120;
+      const name = ex.name || '';
+      const shortRestKeywords = ['サイドレイズ', 'フロントレイズ', 'リアデルト', 'フェイスプル', 'アブドミナル', '上体起こし', 'プランク', 'レッグレイズ', 'クランチ', 'アブローラー', 'カーフ'];
+      if (shortRestKeywords.some(k => name.includes(k)) || ex.bodyPart === '腹筋') return 60;
+
+      const midRestKeywords = ['フライ', 'ショルダープレス', 'エクステンション', 'カール', 'プレスダウン', 'キックバック', 'アブダクション'];
+      if (midRestKeywords.some(k => name.includes(k)) || ex.bodyPart === '腕') return 90;
+
+      return 120;
+    }
     // =========================================================================
     // 4. CHARACTER GROWTH, STAGE NAMES & EVOLUTION LOGIC
     // =========================================================================
@@ -1642,7 +1704,28 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
             <span class="text-[9px] text-gray-500 font-medium">バックアップ</span>
           </button>
         </div>
-
+<!-- Next Routine Auto-Navigation Banner -->
+        ${(() => {
+          const guide = getNextRoutineGuide(todayStr);
+          if (!guide) return '';
+          return `
+            <div class="px-3.5 mt-2.5">
+              <div class="bg-white rounded-2xl px-3.5 py-2.5 shadow-2xs border border-red-200/80 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-red-100 text-[#D92534]">🧭 今日のローテ</span>
+                    <span class="text-[11px] font-bold text-gray-500 truncate">${guide.reason}</span>
+                  </div>
+                  <div class="text-xs font-black text-gray-900 mt-1 truncate">
+                    次は <span class="text-[#D92534] underline decoration-2">${guide.nextRoutine.name}</span>（${guide.nextSub}）の番です！
+                  </div>
+                </div>
+                <button onclick="openWorkoutLogWithRoutine('${todayStr}', '${guide.nextRoutine.id}')" class="shrink-0 px-3 py-2 rounded-xl bg-[#D92534] text-white font-black text-[11px] shadow-xs active:scale-95">
+                  ${guide.nextRoutine.name}で開始 ›
+                </button>
+              </div>
+            </div>`;
+        })()}
         <!-- Monster Raising Stage Card -->
         <div class="px-3.5 mt-3">
           <div class="rounded-3xl p-[2px] shadow-md ${isSecret ? 'secret-border' : 'bg-white border border-gray-200/80'}">
@@ -2061,7 +2144,76 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
               今日の体組成を保存する
             </button>
           </div>
+${(() => {
+            const refW = Number(todayEntry.weight) || (latest ? Number(latest.weight) : 0);
+            const minP = refW > 0 ? Math.round(refW * 1.6) : 0;
+            const maxP = refW > 0 ? Math.round(refW * 2.0) : 0;
 
+            let paceBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">データ蓄積中</span>';
+            let paceTitle = 'あと1回分の体重記録で減量ペースを自動判定します';
+            let paceDetail = '週1〜2回の体重記録を続けると、理想の「月1〜2kg減」に収まっているか自動チェックします。';
+
+            const validWeightDates = sortedDates.filter(d => Number(state.bodyMetrics[d].weight) > 0);
+            if (validWeightDates.length >= 2) {
+              const newestDate = validWeightDates[0];
+              const newestW = Number(state.bodyMetrics[newestDate].weight);
+              // 14日前に最も近い過去記録（最低3日以上離れた記録を優先）
+              let compareDate = validWeightDates[validWeightDates.length - 1];
+              let bestDiff = Infinity;
+              for (let i = 1; i < validWeightDates.length; i++) {
+                const d = validWeightDates[i];
+                const days = Math.max(1, Math.round((parseDateKey(newestDate) - parseDateKey(d)) / (1000 * 60 * 60 * 24)));
+                if (days >= 3 && Math.abs(days - 14) < bestDiff) {
+                  bestDiff = Math.abs(days - 14);
+                  compareDate = d;
+                }
+              }
+              const oldW = Number(state.bodyMetrics[compareDate].weight);
+              const elapsedDays = Math.max(1, Math.round((parseDateKey(newestDate) - parseDateKey(compareDate)) / (1000 * 60 * 60 * 24)));
+              const diffKg = newestW - oldW;
+              const monthlyRate = (diffKg / elapsedDays) * 30;
+              const sign = monthlyRate > 0 ? '+' : '';
+
+              if (monthlyRate <= -1.0 && monthlyRate >= -2.0) {
+                paceBadge = '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">🟢 理想ペース</span>';
+                paceTitle = `月換算 ${sign}${monthlyRate.toFixed(1)} kg（理想の月1〜2kg減！）`;
+                paceDetail = '筋肉を守りながら体脂肪だけが綺麗に落ちている最高のリズムです。このまま継続しましょう！';
+              } else if (monthlyRate < -2.0) {
+                paceBadge = '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">🟠 減量スピード注意</span>';
+                paceTitle = `月換算 ${sign}${monthlyRate.toFixed(1)} kg（ややハイペース）`;
+                paceDetail = '月2kg以上のペースは筋肉も落ちやすくなります。目標タンパク質をしっかり確保してください。';
+              } else if (monthlyRate < 0) {
+                paceBadge = '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">🔵 ゆるやか減量</span>';
+                paceTitle = `月換算 ${sign}${monthlyRate.toFixed(1)} kg（緩やかに減少中）`;
+                paceDetail = '筋肉維持にはとても安全なペースです。もう少し絞りたい場合は間食・脂質を少し調整しましょう。';
+              } else {
+                paceBadge = '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-red-100 text-[#D92534]">🟡 維持・増加傾向</span>';
+                paceTitle = `月換算 ${sign}${monthlyRate.toFixed(1)} kg（体重キープ〜微増）`;
+                paceDetail = '減量を狙う場合は「1日300〜500kcalの食事調整＋仕上げの傾斜ウォーク15分」を意識しましょう。';
+              }
+            }
+
+            return `
+              <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-gray-800">🥗 減量ペース＆目標タンパク質ガイド</span>
+                  ${paceBadge}
+                </div>
+                <div class="bg-red-50/70 border border-red-100 rounded-2xl p-3 flex items-center justify-between">
+                  <div>
+                    <div class="text-[10px] font-bold text-gray-500">1日の目標タンパク質（体重×1.6〜2.0g）</div>
+                    <div class="text-base font-black text-[#D92534] mt-0.5">
+                      ${refW > 0 ? `${minP}g 〜 ${maxP}g / 日` : '体重を入力すると自動計算'}
+                    </div>
+                  </div>
+                  <span class="text-2xl">🥩</span>
+                </div>
+                <div class="bg-gray-50 rounded-2xl p-3 border border-gray-100">
+                  <div class="text-xs font-black text-gray-900">${paceTitle}</div>
+                  <p class="text-[11px] text-gray-600 mt-1 leading-relaxed">${paceDetail}</p>
+                </div>
+              </div>`;
+          })()}
           <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70">
             <div class="text-xs font-black text-gray-800 mb-2">体重の推移グラフ</div>
             <div class="bg-gray-50/70 rounded-2xl p-2 border border-gray-100">
@@ -2684,13 +2836,27 @@ ${renderRoutineSettingsCard()}
       }
     }
 
+    function openWorkoutLogWithRoutine(dateStr, routineId) {
+      openWorkoutLog(dateStr);
+      const dayObj = state.workouts[dateStr];
+      if (dayObj && dayObj.exercises.length === 0) {
+        applyRoutineToDay(dateStr, routineId);
+      }
+    }
+
     function openExerciseEditor(dateStr, exId) {
       const dayObj = state.workouts[dateStr];
       if (!dayObj) return;
       const ex = dayObj.exercises.find(e => e.id === exId);
       if (!ex) return;
+      const cardio = isCardioExercise(ex);
+      if (!cardio && !ui.timer.running) {
+        const recSec = getRecommendedRestSeconds(ex);
+        ui.timer.defaultSec = recSec;
+        ui.timer.remaining = recSec;
+      }
       pushOverlay({
-        type: isCardioExercise(ex) ? 'cardio_edit' : 'strength_edit',
+        type: cardio ? 'cardio_edit' : 'strength_edit',
         date: dateStr,
         exId
       }, true);
@@ -3138,6 +3304,9 @@ ${renderRoutineSettingsCard()}
                 ${ui.timer.running ? 'STOP' : 'START'}
               </button>
               <button onclick="resetIntervalTimer()" title="リセット" class="text-xs font-bold text-gray-400 hover:text-gray-700 px-1">↺</button>
+              <button onclick="setTimerSeconds(60)" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">60</button>
+              <button onclick="setTimerSeconds(90)" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">90</button>
+              <button onclick="setTimerSeconds(120)" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">120</button>
             </div>
           </div>
 
@@ -3166,6 +3335,7 @@ ${renderRoutineSettingsCard()}
           <div class="bg-white rounded-2xl overflow-hidden shadow-xs border border-gray-200/80 mb-3.5">
             <div class="bg-[#D92534] text-white px-4 py-2 flex items-center justify-between">
               <span class="text-sm font-black">Set ${sIdx + 1}</span>
+              <span class="text-[11px] font-black bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full">⚡ +${calcSetVolume(s, true).toLocaleString()} kg</span>
               <button onclick="deleteSetInEditor('${date}', ${exIdx}, ${sIdx})" class="text-xs font-bold bg-black/20 px-2.5 py-0.5 rounded-full">削除</button>
             </div>
             <div class="divide-y divide-gray-100">
