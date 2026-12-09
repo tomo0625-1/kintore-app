@@ -570,7 +570,30 @@ function renderCustomMonster01(stage, size = 136, filterStyle = '') {
       '腹筋': ['プランク', 'レッグレイズ', 'ドラゴンフラッグ', 'アブローラー'],
       '有酸素運動': ['ランニング', 'エアロバイク', 'クロストレーナー', '縄跳び']
     };
-
+const DEFAULT_ROUTINES = [
+      {
+        id: 'routine_a',
+        name: 'Aセット',
+        items: [
+          { bodyPart: '胸', name: 'チェストプレス', sets: 3 },
+          { bodyPart: '胸', name: 'ペクトラルフライ', sets: 3 },
+          { bodyPart: '肩', name: 'ショルダープレス', sets: 3 },
+          { bodyPart: '肩', name: 'サイドレイズ', sets: 3 },
+          { bodyPart: '腕', name: 'トライセプスエクステンション', sets: 3 }
+        ]
+      },
+      {
+        id: 'routine_b',
+        name: 'Bセット',
+        items: [
+          { bodyPart: '背中', name: 'ワイドプルダウン', sets: 3 },
+          { bodyPart: '背中', name: 'シーテッドロウ', sets: 3 },
+          { bodyPart: '背中', name: 'リアデルトフライ', sets: 3 },
+          { bodyPart: '腕', name: 'ケーブルカール', sets: 3 },
+          { bodyPart: '腹筋', name: 'アブドミナル', sets: 3 }
+        ]
+      }
+    ];
     // 31 Species with Distinct Stage Names & Archetypes
     const SPECIES_DATA = [
       { id: 1, element: 'fire', archetype: 'gorilla', starter: true,
@@ -756,6 +779,7 @@ function renderCustomMonster01(stage, size = 136, filterStyle = '') {
       const starterId = Math.floor(Math.random() * 3) + 1;
       return {
         workouts: {},
+        routines: JSON.parse(JSON.stringify(DEFAULT_ROUTINES)),
         bodyMetrics: {}, // { 'YYYY-MM-DD': { weight: 68.5, bodyFat: 15.2, memo: '' } }
         catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
         pet: {
@@ -788,6 +812,7 @@ function renderCustomMonster01(stage, size = 136, filterStyle = '') {
             if (!state.bodyMetrics) state.bodyMetrics = {};
             if (!state.album) state.album = {};
             if (!state.catalog) state.catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+            if (!state.routines) state.routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
             if (!state.volumePool) state.volumePool = { creditedWorkoutVolume: 0, pendingFeedVolume: 0, totalFedAllTime: 0 };
             return;
           }
@@ -2199,6 +2224,230 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
     // =========================================================================
     // 10. UI RENDERING — SETTINGS & MANAGEMENT TAB (設定/管理)
     // =========================================================================
+    // =========================================================================
+    // MY ROUTINES (Aセット・Bセット・Cセット等の管理と一括追加)
+    // =========================================================================
+    function applyRoutineToDay(dateStr, routineId) {
+      const routine = (state.routines || []).find(r => r.id === routineId);
+      if (!routine) return;
+      if (!routine.items || routine.items.length === 0) {
+        showToast('このセットには種目が登録されていません。「メニュー編集」から追加してください');
+        return;
+      }
+      if (!state.workouts[dateStr]) {
+        state.workouts[dateStr] = { date: dateStr, updatedAt: Date.now(), exercises: [] };
+      }
+
+      routine.items.forEach((item, idx) => {
+        const cardio = isCardioExercise(item);
+        const newId = `ex_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+        const setCount = Math.max(1, Number(item.sets) || 3);
+        const setsArr = [];
+
+        if (cardio) {
+          for (let i = 0; i < setCount; i++) {
+            setsArr.push({ distance: '', duration: '', pace: '', calories: '', memo: '' });
+          }
+        } else {
+          const lastRec = getLastRecordForExercise(item.name, dateStr);
+          for (let i = 0; i < setCount; i++) {
+            const refSet = lastRec && lastRec.exercise.sets[i]
+              ? lastRec.exercise.sets[i]
+              : (lastRec && lastRec.exercise.sets[0] ? lastRec.exercise.sets[0] : { weight: 20, reps: 10 });
+            setsArr.push({
+              weight: refSet.weight ?? 20,
+              reps: refSet.reps ?? 10,
+              assisted: false,
+              memo: ''
+            });
+          }
+        }
+
+        state.workouts[dateStr].exercises.push({
+          id: newId,
+          bodyPart: item.bodyPart,
+          name: item.name,
+          sets: setsArr
+        });
+      });
+
+      state.workouts[dateStr].updatedAt = Date.now();
+      syncWorkoutVolumeToPool();
+      saveState();
+      renderOverlay(false);
+      showToast(`⚡「${routine.name}」（${routine.items.length}種目）を一括追加しました！`);
+    }
+
+    function jumpToRoutineSettings() {
+      switchTab('settings');
+      setTimeout(() => {
+        const el = document.getElementById('routine-settings-card');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+
+    function renderRoutineSettingsCard() {
+      const routines = state.routines || [];
+      const bodyParts = Object.keys(state.catalog);
+      const defaultBp = bodyParts[0] || '胸';
+      const defaultExList = state.catalog[defaultBp] || [];
+
+      const routineBlocksHtml = routines.map((r, rIdx) => {
+        const itemsHtml = (r.items || []).map((item, iIdx) => `
+          <div class="flex items-center justify-between gap-1.5 py-2 border-b border-gray-100 last:border-0 text-xs">
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+              <span class="w-4 text-[10px] font-black text-gray-400 shrink-0">${iIdx + 1}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-50 text-[#D92534] shrink-0">${item.bodyPart}</span>
+              <span class="font-bold text-gray-800 truncate">${item.name}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="changeRoutineItemSets(${rIdx}, ${iIdx}, -1)" class="w-6 h-6 rounded bg-gray-100 font-black text-gray-600">−</button>
+              <span class="w-10 text-center font-extrabold text-[11px] text-gray-700">${item.sets}set</span>
+              <button onclick="changeRoutineItemSets(${rIdx}, ${iIdx}, 1)" class="w-6 h-6 rounded bg-gray-100 font-black text-gray-600">＋</button>
+              <button onclick="moveRoutineItem(${rIdx}, ${iIdx}, -1)" class="px-1.5 py-1 text-[10px] bg-gray-100 rounded text-gray-500">↑</button>
+              <button onclick="moveRoutineItem(${rIdx}, ${iIdx}, 1)" class="px-1.5 py-1 text-[10px] bg-gray-100 rounded text-gray-500">↓</button>
+              <button onclick="removeRoutineItem(${rIdx}, ${iIdx})" class="w-6 h-6 rounded bg-red-50 text-red-500 font-black text-xs">✕</button>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="rounded-2xl border border-gray-200 bg-gray-50/70 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <input type="text" value="${r.name.replace(/"/g, '&quot;')}" onchange="renameRoutine(${rIdx}, this.value)"
+                class="font-black text-sm text-gray-900 bg-white border border-gray-200 rounded-xl px-3 py-1.5 flex-1 focus:outline-none focus:border-[#D92534]" />
+              <button onclick="deleteRoutine(${rIdx})" class="px-2.5 py-1.5 rounded-xl bg-white border border-red-200 text-red-500 text-[11px] font-extrabold">削除</button>
+            </div>
+
+            <div class="bg-white rounded-xl px-2.5 py-1 border border-gray-100">
+              ${itemsHtml || '<p class="text-[11px] text-gray-400 py-3 text-center">種目がありません。下から追加してください</p>'}
+            </div>
+
+            <div class="grid grid-cols-12 gap-1.5 pt-0.5">
+              <select id="r-bp-${rIdx}" onchange="onRoutineBodyPartChange(${rIdx}, this.value)" class="col-span-3 bg-white border border-gray-200 rounded-xl px-2 py-2 text-[11px] font-bold text-gray-700">
+                ${bodyParts.map(bp => `<option value="${bp}">${bp}</option>`).join('')}
+              </select>
+              <select id="r-ex-${rIdx}" class="col-span-5 bg-white border border-gray-200 rounded-xl px-2 py-2 text-[11px] font-bold text-gray-800">
+                ${defaultExList.map(ex => `<option value="${ex}">${ex}</option>`).join('')}
+              </select>
+              <select id="r-sets-${rIdx}" class="col-span-2 bg-white border border-gray-200 rounded-xl px-1 py-2 text-[11px] font-bold text-gray-700 text-center">
+                <option value="1">1set</option>
+                <option value="2">2set</option>
+                <option value="3" selected>3set</option>
+                <option value="4">4set</option>
+                <option value="5">5set</option>
+              </select>
+              <button onclick="addRoutineItem(${rIdx})" class="col-span-2 bg-[#D92534] text-white font-black text-xs rounded-xl active:scale-95">＋追加</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div id="routine-settings-card" class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">📋</span>
+              <div>
+                <h2 class="text-sm font-black text-gray-900">マイメニュー（Aセット・Bセット等）</h2>
+                <p class="text-[11px] text-gray-500">トレーニング画面でワンタップ一括追加できるセットを編集できます。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${routineBlocksHtml}
+          </div>
+
+          <button onclick="addNewRoutine()" class="w-full py-3 px-4 rounded-2xl bg-red-50 hover:bg-red-100 text-[#D92534] border border-[#D92534]/30 font-black text-xs flex items-center justify-center gap-1.5 active:scale-97">
+            <span>＋</span>
+            <span>新しいセットを追加（Cセットなど）</span>
+          </button>
+        </div>`;
+    }
+
+    function addNewRoutine() {
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      const nextChar = letters[state.routines.length] || `${state.routines.length + 1}`;
+      state.routines.push({
+        id: `routine_${Date.now()}`,
+        name: `${nextChar}セット`,
+        items: []
+      });
+      saveState();
+      renderApp();
+      showToast(`📋「${nextChar}セット」を作成しました！`);
+    }
+
+    function deleteRoutine(rIdx) {
+      const target = state.routines[rIdx];
+      if (!target) return;
+      openConfirmModal(
+        `「${target.name}」を削除しますか？`,
+        'このマイメニューを削除します（過去の筋トレ記録は消えません）。',
+        '削除する',
+        () => {
+          state.routines.splice(rIdx, 1);
+          saveState();
+          renderApp();
+          showToast(`「${target.name}」を削除しました`);
+        }
+      );
+    }
+
+    function renameRoutine(rIdx, val) {
+      if (!state.routines[rIdx]) return;
+      state.routines[rIdx].name = val.trim() || 'マイセット';
+      saveState();
+    }
+
+    function onRoutineBodyPartChange(rIdx, bp) {
+      const exSelect = document.getElementById(`r-ex-${rIdx}`);
+      if (!exSelect) return;
+      const list = state.catalog[bp] || [];
+      exSelect.innerHTML = list.map(ex => `<option value="${ex}">${ex}</option>`).join('');
+    }
+
+    function addRoutineItem(rIdx) {
+      const bpEl = document.getElementById(`r-bp-${rIdx}`);
+      const exEl = document.getElementById(`r-ex-${rIdx}`);
+      const setsEl = document.getElementById(`r-sets-${rIdx}`);
+      if (!bpEl || !exEl || !exEl.value) {
+        showToast('種目を選択してください');
+        return;
+      }
+      state.routines[rIdx].items.push({
+        bodyPart: bpEl.value,
+        name: exEl.value,
+        sets: Number(setsEl ? setsEl.value : 3) || 3
+      });
+      saveState();
+      renderApp();
+      showToast(`「${exEl.value}」をセットに追加しました`);
+    }
+
+    function changeRoutineItemSets(rIdx, iIdx, delta) {
+      const item = state.routines[rIdx]?.items[iIdx];
+      if (!item) return;
+      item.sets = Math.max(1, Math.min(10, (Number(item.sets) || 3) + delta));
+      saveState();
+      renderApp();
+    }
+
+    function moveRoutineItem(rIdx, iIdx, dir) {
+      const arr = state.routines[rIdx]?.items;
+      if (!arr) return;
+      const target = iIdx + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[iIdx], arr[target]] = [arr[target], arr[iIdx]];
+      saveState();
+      renderApp();
+    }
+
+    function removeRoutineItem(rIdx, iIdx) {
+      state.routines[rIdx]?.items.splice(iIdx, 1);
+      saveState();
+      renderApp();
+    }
     function renderSettings() {
       const stats = getSummaryStats();
       const proEnabled = !!state.settings.proteinBarEnabled;
@@ -2243,7 +2492,7 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
               </button>
             </div>
           </div>
-
+${renderRoutineSettingsCard()}
           <!-- Backup Export & Import -->
           <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/80 space-y-3">
             <div class="flex items-center gap-2">
@@ -2677,6 +2926,21 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
           </div>
 
           <div class="flex-1 overflow-y-auto p-3.5 pb-28">
+          <div class="mb-3 bg-white rounded-2xl p-2.5 shadow-2xs border border-gray-200/80">
+              <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-[11px] font-black text-gray-600">⚡ マイメニュー一括追加</span>
+                <button onclick="jumpToRoutineSettings()" class="text-[11px] font-bold text-[#D92534] hover:underline">メニュー編集 ›</button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${(state.routines || []).map(r => `
+                  <button onclick="applyRoutineToDay('${dateStr}', '${r.id}')" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 active:scale-95 border border-[#D92534]/30 text-[#D92534] font-black text-xs flex items-center gap-1.5 transition-transform">
+                    <span>📋</span>
+                    <span>${r.name}</span>
+                    <span class="text-[10px] font-bold text-gray-500">(${r.items.length}種目)</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
             ${exCardsHtml}
           </div>
 
