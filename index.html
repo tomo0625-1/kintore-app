@@ -816,6 +816,7 @@ const DEFAULT_ROUTINES = [
             if (!state.catalog) state.catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
             if (!state.routines) state.routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
             if (!state.volumePool) state.volumePool = { creditedWorkoutVolume: 0, pendingFeedVolume: 0, totalFedAllTime: 0 };
+            syncWorkoutVolumeToPool();
             return;
           }
         }
@@ -929,6 +930,8 @@ const DEFAULT_ROUTINES = [
       if (totalVol > state.volumePool.creditedWorkoutVolume) {
         const delta = totalVol - state.volumePool.creditedWorkoutVolume;
         state.volumePool.pendingFeedVolume += delta;
+        state.volumePool.creditedWorkoutVolume = totalVol;
+      } else if (totalVol < state.volumePool.creditedWorkoutVolume) {
         state.volumePool.creditedWorkoutVolume = totalVol;
       }
     }
@@ -2075,7 +2078,7 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
           </svg>`;
       }
 
-      const historyListHtml = sortedDates.length === 0
+     const historyListHtml = sortedDates.length === 0
         ? `<p class="text-xs text-gray-400 text-center py-6">まだ体組成の記録がありません</p>`
         : sortedDates.map(d => {
             const m = state.bodyMetrics[d];
@@ -2088,12 +2091,15 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
                   <div class="text-xs font-black text-gray-800">${d.replace(/-/g, '/')}</div>
                   ${m.memo ? `<div class="text-[11px] text-gray-500">${m.memo}</div>` : ''}
                 </div>
-                <div class="text-right">
-                  <div class="text-sm font-black text-gray-900">
-                    ${m.weight ? `${Number(m.weight).toFixed(1)} kg` : '-'}
-                    ${m.bodyFat ? `<span class="text-xs font-bold text-[#D92534] ml-1.5">${Number(m.bodyFat).toFixed(1)}%</span>` : ''}
+                <div class="flex items-center gap-2.5">
+                  <div class="text-right">
+                    <div class="text-sm font-black text-gray-900">
+                      ${m.weight ? `${Number(m.weight).toFixed(1)} kg` : '-'}
+                      ${m.bodyFat ? `<span class="text-xs font-bold text-[#D92534] ml-1.5">${Number(m.bodyFat).toFixed(1)}%</span>` : ''}
+                    </div>
+                    ${leanMass ? `<div class="text-[10px] font-bold text-gray-400">除脂肪体重: ${leanMass} kg</div>` : ''}
                   </div>
-                  ${leanMass ? `<div class="text-[10px] font-bold text-gray-400">除脂肪体重: ${leanMass} kg</div>` : ''}
+                  <button onclick="deleteBodyMetric('${d}')" title="この記録を削除" class="w-7 h-7 rounded-full bg-gray-100 hover:bg-red-50 text-gray-400 hover:text-red-600 flex items-center justify-center text-xs font-black shrink-0 active:scale-90">✕</button>
                 </div>
               </div>`;
           }).join('');
@@ -2222,7 +2228,10 @@ ${(() => {
           </div>
 
           <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70">
-            <div class="text-xs font-black text-gray-800 mb-1">過去の記録一覧</div>
+           <div class="flex items-center justify-between mb-1">
+              <div class="text-xs font-black text-gray-800">過去の記録一覧</div>
+              ${sortedDates.length > 0 ? `<button onclick="resetAllBodyMetrics()" class="text-[11px] font-bold text-red-500 hover:underline">すべてリセット</button>` : ''}
+            </div>
             ${historyListHtml}
           </div>
         </div>`;
@@ -2245,7 +2254,34 @@ ${(() => {
       renderApp();
       showToast('⚖️ 体組成を保存しました！');
     }
+function deleteBodyMetric(dateStr) {
+      if (!state.bodyMetrics || !state.bodyMetrics[dateStr]) return;
+      openConfirmModal(
+        `${dateStr.replace(/-/g, '/')} の記録を削除しますか？`,
+        'この日の体重・体脂肪率の記録を削除します。',
+        '削除する',
+        () => {
+          delete state.bodyMetrics[dateStr];
+          saveState();
+          renderApp();
+          showToast('🗑️ 体組成の記録を削除しました');
+        }
+      );
+    }
 
+    function resetAllBodyMetrics() {
+      openConfirmModal(
+        '体組成データをすべてリセットしますか？',
+        '体重・体脂肪率の記録をすべて消去して初期状態に戻します（筋トレ記録やモンスターは消えません）。',
+        'すべて消去する',
+        () => {
+          state.bodyMetrics = {};
+          saveState();
+          renderApp();
+          showToast('⚖️ 体組成データをリセットしました');
+        }
+      );
+    }
     // =========================================================================
     // 9. UI RENDERING — ALBUM (モンスター図鑑) TAB
     // =========================================================================
@@ -3571,6 +3607,7 @@ ${renderRoutineSettingsCard()}
       if (!dayObj || !dayObj.exercises[exIdx]) return;
       dayObj.exercises[exIdx].sets.splice(sIdx, 1);
       dayObj.updatedAt = Date.now();
+      syncWorkoutVolumeToPool();
       saveState();
       renderOverlay(false);
     }
@@ -3579,6 +3616,7 @@ ${renderRoutineSettingsCard()}
       const dayObj = state.workouts[dateStr];
       if (!dayObj) return;
       dayObj.exercises.splice(exIdx, 1);
+      syncWorkoutVolumeToPool();
       saveState();
       renderOverlay(false);
     }
