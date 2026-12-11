@@ -1536,7 +1536,7 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
       const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
       const todayStr = todayKey();
 
-      let monthlyArchiveDays = 0;
+     let monthlyArchiveDays = 0;
       let calCells = '';
       for (let i = 0; i < startDow; i++) calCells += `<div class="h-6"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
@@ -1544,14 +1544,14 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
         const hasWorkout = state.workouts[key] && calcDayStats(state.workouts[key]).setCount > 0;
         if (hasWorkout) monthlyArchiveDays++;
         const isToday = key === todayStr;
-        let cls = 'text-white/80 hover:bg-white/15';
+        let cls = 'text-white/80';
         if (isToday && hasWorkout) cls = 'bg-white text-[#D92534] font-black shadow-sm ring-2 ring-yellow-300';
         else if (hasWorkout) cls = 'bg-white text-[#D92534] font-extrabold shadow-xs';
         else if (isToday) cls = 'border border-white text-white font-bold';
         calCells += `
-          <button onclick="openWorkoutLog('${key}')" class="h-6 w-6 mx-auto rounded-full flex items-center justify-center text-[11px] transition-transform active:scale-90 ${cls}">
+          <div class="h-6 w-6 mx-auto rounded-full flex items-center justify-center text-[11px] ${cls}">
             ${d}
-          </button>`;
+          </div>`;
       }
 
       const maxWeek = Math.max(1, ...stats.weekly);
@@ -1641,12 +1641,12 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
           </div>
 
           <div class="grid grid-cols-12 gap-2.5 items-stretch">
-            <div class="col-span-7 flex flex-col justify-between">
+          <div onclick="openHistoryCalendarFromHome()" class="col-span-7 flex flex-col justify-between cursor-pointer active:opacity-85">
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <button onclick="shiftHomeMonth(-1)" class="text-white/80 hover:text-white px-1 text-xs font-bold">◀</button>
+                  <button onclick="event.stopPropagation(); shiftHomeMonth(-1)" class="text-white/80 hover:text-white px-1 text-xs font-bold">◀</button>
                   <span class="text-lg font-black tracking-tight leading-none">${monthNames[ui.calMonth]} ${ui.calYear}</span>
-                  <button onclick="shiftHomeMonth(1)" class="text-white/80 hover:text-white px-1 text-xs font-bold">▶</button>
+                  <button onclick="event.stopPropagation(); shiftHomeMonth(1)" class="text-white/80 hover:text-white px-1 text-xs font-bold">▶</button>
                 </div>
                 <div class="grid grid-cols-7 text-center text-[8px] font-bold text-white/75 mb-1">
                   <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
@@ -1810,7 +1810,12 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
         </div>
       `;
     }
-
+function openHistoryCalendarFromHome() {
+      ui.histYear = ui.calYear;
+      ui.histMonth = ui.calMonth;
+      ui.histMode = 'calendar';
+      switchTab('history');
+    }
     function shiftHomeMonth(delta) {
       ui.calMonth += delta;
       if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; }
@@ -1889,6 +1894,129 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
     // =========================================================================
     // 7. UI RENDERING — HISTORY & ANALYTICS TAB
     // =========================================================================
+   function buildHistoryMetricChartSVG(title, points, unit, decimals, labelDecimals, selectedDateKey) {
+      if (!points || points.length === 0) {
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70">
+            <h3 class="text-sm font-black text-gray-900 mb-2">${title}</h3>
+            <p class="text-xs text-gray-400 text-center py-8">該当する記録データがまだありません</p>
+          </div>`;
+      }
+
+      const W = 340, H = 206;
+      const PAD_L = 42, PAD_R = 42, PAD_T = 22, PAD_B = 26;
+      const plotW = W - PAD_L - PAD_R;
+      const plotH = H - PAD_T - PAD_B;
+
+      const vals = points.map(p => p.val);
+      const rawMin = Math.min(...vals);
+      const rawMax = Math.max(...vals);
+      const rawSpan = rawMax - rawMin;
+
+      let step;
+      if (rawSpan <= 0) {
+        step = rawMax >= 1000 ? 1000 : rawMax >= 100 ? 20 : rawMax >= 10 ? 2 : 1;
+      } else {
+        const rough = rawSpan / 4;
+        const pow = Math.pow(10, Math.floor(Math.log10(rough)));
+        const frac = rough / pow;
+        const niceFrac = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 2.5 ? 2.5 : frac <= 5 ? 5 : 10;
+        step = niceFrac * pow;
+      }
+
+      let minTick = Math.max(0, Math.floor(rawMin / step) * step);
+      let maxTick = Math.ceil(rawMax / step) * step;
+      if (maxTick <= minTick) maxTick = minTick + step * 2;
+      if (rawMax >= maxTick - step * 0.15) maxTick += step;
+      if (rawMin <= minTick + step * 0.15 && minTick > 0) minTick = Math.max(0, minTick - step);
+
+      const ticks = [];
+      for (let v = minTick; v <= maxTick + step * 0.001; v += step) {
+        ticks.push(Math.round(v * 1000) / 1000);
+      }
+
+      const times = points.map(p => parseDateKey(p.dateKey).getTime());
+      const minT = Math.min(...times);
+      const maxT = Math.max(...times);
+      const spanT = maxT - minT;
+
+      const coords = points.map((p, idx) => {
+        const t = times[idx];
+        const x = points.length === 1 || spanT === 0
+          ? PAD_L + plotW / 2
+          : PAD_L + ((t - minT) / spanT) * plotW;
+        const y = PAD_T + plotH - ((p.val - minTick) / Math.max(0.001, maxTick - minTick)) * plotH;
+        return { ...p, x, y };
+      });
+
+      const fmtAxis = (v) => v >= 1000 ? Math.round(v).toLocaleString() : (Number.isInteger(v) ? String(v) : v.toFixed(1));
+      const fmtPoint = (v) => labelDecimals === 0 ? Math.round(v).toLocaleString() : v.toFixed(labelDecimals);
+      const fmtTip = (v) => v.toFixed(decimals);
+
+      const gridLinesHtml = ticks.map(v => {
+        const y = PAD_T + plotH - ((v - minTick) / Math.max(0.001, maxTick - minTick)) * plotH;
+        const txt = fmtAxis(v);
+        return `
+          <line x1="${PAD_L}" y1="${y}" x2="${W - PAD_R}" y2="${y}" stroke="#D1D5DB" stroke-width="0.9"/>
+          <text x="${PAD_L - 4}" y="${y + 3}" text-anchor="end" font-size="9" font-weight="600" fill="#374151">${txt}</text>
+          <text x="${W - PAD_R + 4}" y="${y + 3}" text-anchor="start" font-size="9" font-weight="600" fill="#374151">${txt}</text>`;
+      }).join('');
+
+      const xLabels = [];
+      if (coords.length === 1) {
+        xLabels.push({ x: coords[0].x, text: coords[0].dateSlash });
+      } else {
+        const midT = minT + spanT / 2;
+        const midD = new Date(midT);
+        const midText = formatDateKey(midD).replace(/-/g, '/');
+        xLabels.push({ x: PAD_L, text: coords[0].dateSlash });
+        xLabels.push({ x: PAD_L + plotW / 2, text: midText });
+        xLabels.push({ x: W - PAD_R, text: coords[coords.length - 1].dateSlash });
+      }
+
+      const vGridHtml = xLabels.map(xl => `
+        <line x1="${xl.x}" y1="${PAD_T}" x2="${xl.x}" y2="${PAD_T + plotH}" stroke="#D1D5DB" stroke-width="0.9"/>
+        <text x="${xl.x}" y="${H - 7}" text-anchor="middle" font-size="9" font-weight="600" fill="#374151">${xl.text}</text>
+      `).join('');
+
+      const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+
+      const activePoint = coords.find(c => c.dateKey === selectedDateKey) || coords[coords.length - 1];
+      let highlightHtml = '';
+      if (activePoint) {
+        const tipW = 92, tipH = 34;
+        let tx = activePoint.x > W / 2 ? activePoint.x - tipW - 6 : activePoint.x + 6;
+        tx = Math.max(PAD_L + 2, Math.min(W - PAD_R - tipW - 2, tx));
+        let ty = activePoint.y + 8;
+        if (ty + tipH > PAD_T + plotH - 2) ty = Math.max(PAD_T + 2, activePoint.y - tipH - 10);
+
+        highlightHtml = `
+          <line x1="${activePoint.x}" y1="${PAD_T}" x2="${activePoint.x}" y2="${PAD_T + plotH}" stroke="#F59E0B" stroke-width="1.2" stroke-opacity="0.7"/>
+          <rect x="${tx}" y="${ty}" width="${tipW}" height="${tipH}" rx="2" fill="#111827"/>
+          <text x="${tx + tipW / 2}" y="${ty + 13}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">${activePoint.dateSlash}</text>
+          <text x="${tx + tipW / 2}" y="${ty + 27}" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">${fmtTip(activePoint.val)} ${unit}</text>`;
+      }
+
+      const dotsHtml = coords.map(c => `
+        <g onclick="selectHistGraphDate('${c.dateKey}')" style="cursor:pointer;">
+          <circle cx="${c.x}" cy="${c.y}" r="14" fill="transparent"/>
+          <circle cx="${c.x}" cy="${c.y}" r="3.8" fill="#111827"/>
+          <text x="${c.x}" y="${c.y - 7}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#111827">${fmtPoint(c.val)}</text>
+        </g>`).join('');
+
+      return `
+        <div class="bg-white rounded-3xl p-3.5 shadow-xs border border-gray-200/70">
+          <h3 class="text-sm font-black text-gray-900 mb-1 px-1">${title}</h3>
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto overflow-visible select-none">
+            ${vGridHtml}
+            ${gridLinesHtml}
+            ${coords.length > 1 ? `<polyline fill="none" stroke="#111827" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" points="${poly}"/>` : ''}
+            ${highlightHtml}
+            ${dotsHtml}
+          </svg>
+        </div>`;
+    }
+
     function renderHistory() {
       const parts = ['ALL', '胸', '背中', '肩', '脚', '腕', 'お尻', '腹筋', '有酸素運動'];
       const partTabsHtml = parts.map(pt => {
@@ -1908,17 +2036,22 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
         const todayStr = todayKey();
 
         let cells = '';
-        for (let i = 0; i < startDow; i++) cells += `<div class="h-11"></div>`;
+        for (let i = 0; i < startDow; i++) cells += `<div class="h-14"></div>`;
         for (let d = 1; d <= daysInMonth; d++) {
           const key = `${ui.histYear}-${String(ui.histMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
           const dayObj = state.workouts[key];
           let matched = false;
+          let dayVolume = 0;
           if (dayObj) {
-            if (ui.histBodyPart === 'ALL') {
-              matched = calcDayStats(dayObj).setCount > 0;
-            } else {
-              matched = (dayObj.exercises || []).some(ex => ex.bodyPart === ui.histBodyPart && ex.sets && ex.sets.length > 0);
-            }
+            const targetExs = (dayObj.exercises || []).filter(ex => ui.histBodyPart === 'ALL' || ex.bodyPart === ui.histBodyPart);
+            targetExs.forEach(ex => {
+              const cardio = isCardioExercise(ex);
+              (ex.sets || []).forEach(s => {
+                if (s.done === false) return;
+                matched = true;
+                dayVolume += calcSetVolume(s, cardio);
+              });
+            });
           }
           const isToday = key === todayStr;
           let circleCls = 'text-gray-700 hover:bg-gray-100';
@@ -1926,10 +2059,13 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
           else if (isToday) circleCls = 'bg-indigo-600 text-white font-black';
 
           cells += `
-            <div class="h-11 flex items-center justify-center">
-              <button onclick="openWorkoutLog('${key}')" class="w-9 h-9 rounded-full flex items-center justify-center text-sm transition-transform active:scale-90 ${circleCls}">
+            <div class="h-14 flex flex-col items-center justify-start pt-0.5">
+              <button onclick="openWorkoutLog('${key}')" class="w-9 h-9 rounded-full flex items-center justify-center text-sm transition-transform active:scale-90 shrink-0 ${circleCls}">
                 ${d}
               </button>
+              <div class="h-3.5 flex items-center justify-center">
+                ${matched && dayVolume > 0 ? `<span class="text-[8.5px] leading-none font-extrabold text-[#D92534] tracking-tighter">${dayVolume.toLocaleString()}</span>` : ''}
+              </div>
             </div>`;
         }
 
@@ -1943,76 +2079,60 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
               <span class="text-lg font-black text-[#D92534]">${ui.histYear}年${ui.histMonth + 1}月</span>
               <button onclick="shiftHistMonth(1)" class="text-xs font-bold text-gray-400 hover:text-gray-700 px-2 py-1">${nextM}月 ▶</button>
             </div>
-            <div class="grid grid-cols-7 text-center text-xs font-extrabold text-[#D92534] mb-2">
+            <div class="grid grid-cols-7 text-center text-xs font-extrabold text-[#D92534] mb-1.5">
               ${dows.map(w => `<div>${w}</div>`).join('')}
             </div>
             <div class="grid grid-cols-7 text-center">
               ${cells}
             </div>
-            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
-              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#D92534] inline-block"></span>実施日（タップで編集）</span>
+            <div class="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#D92534] inline-block"></span>実施日・総負荷量（タップで編集）</span>
               <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span>今日</span>
             </div>
           </div>`;
       } else {
-        const allExNames = new Set();
-        Object.values(state.workouts).forEach(w => {
-          (w.exercises || []).forEach(ex => {
-            if (!isCardioExercise(ex) && (ui.histBodyPart === 'ALL' || ex.bodyPart === ui.histBodyPart)) {
-              allExNames.add(ex.name);
-            }
-          });
-        });
-        const exList = Array.from(allExNames);
-        if (exList.length > 0 && !exList.includes(ui.histGraphEx)) ui.histGraphEx = exList[0];
+        const volPts = [];
+        const rmPts = [];
+        const setPts = [];
+        const wtPts = [];
 
-        const points = [];
         Object.keys(state.workouts).sort().forEach(dateStr => {
-          const w = state.workouts[dateStr];
-          (w.exercises || []).forEach(ex => {
-            if (ex.name === ui.histGraphEx && ex.sets && ex.sets.length > 0) {
-              const maxRM = Math.max(...ex.sets.map(s => calcRM(s.weight, s.reps)));
-              const vol = ex.sets.reduce((acc, s) => acc + calcSetVolume(s, false), 0);
-              points.push({ date: dateStr.slice(5).replace('-', '/'), rm: maxRM, vol });
-            }
+          const dayObj = state.workouts[dateStr];
+          const targetExs = (dayObj.exercises || []).filter(ex => ui.histBodyPart === 'ALL' || ex.bodyPart === ui.histBodyPart);
+          let dayVol = 0, dayMaxRM = 0, daySets = 0, dayMaxWt = 0;
+
+          targetExs.forEach(ex => {
+            const cardio = isCardioExercise(ex);
+            (ex.sets || []).forEach(s => {
+              if (s.done === false) return;
+              daySets++;
+              dayVol += calcSetVolume(s, cardio);
+              if (!cardio) {
+                const w = Number(s.weight) || 0;
+                const rm = calcRM(s.weight, s.reps);
+                if (w > dayMaxWt) dayMaxWt = w;
+                if (rm > dayMaxRM) dayMaxRM = rm;
+              }
+            });
           });
+
+          const dateSlash = dateStr.replace(/-/g, '/');
+          if (daySets > 0) {
+            if (dayVol > 0) volPts.push({ dateKey: dateStr, dateSlash, val: dayVol });
+            setPts.push({ dateKey: dateStr, dateSlash, val: daySets });
+            if (dayMaxRM > 0) rmPts.push({ dateKey: dateStr, dateSlash, val: dayMaxRM });
+            if (dayMaxWt > 0) wtPts.push({ dateKey: dateStr, dateSlash, val: dayMaxWt });
+          }
         });
 
-        let svgChart = `<p class="text-xs text-gray-400 text-center py-10">該当する筋トレ記録データがまだありません</p>`;
-        if (points.length > 0) {
-          const maxRM = Math.max(...points.map(p => p.rm), 10);
-          const minRM = Math.max(0, Math.min(...points.map(p => p.rm)) * 0.85);
-          const W = 320, H = 150, PAD = 24;
-          const coords = points.map((p, i) => {
-            const x = points.length === 1 ? W / 2 : PAD + (i / (points.length - 1)) * (W - PAD * 2);
-            const y = H - PAD - ((p.rm - minRM) / Math.max(1, maxRM - minRM)) * (H - PAD * 2);
-            return { x, y, ...p };
-          });
-          const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
-          svgChart = `
-            <svg viewBox="0 0 ${W} ${H}" class="w-full h-44 overflow-visible">
-              <line x1="${PAD}" y1="${H - PAD}" x2="${W - PAD}" y2="${H - PAD}" stroke="#E5E7EB" stroke-width="1.5"/>
-              <line x1="${PAD}" y1="${PAD}" x2="${W - PAD}" y2="${PAD}" stroke="#F3F4F6" stroke-dasharray="4 4" stroke-width="1"/>
-              ${coords.length > 1 ? `<polyline fill="none" stroke="#D92534" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>` : ''}
-              ${coords.map(c => `
-                <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#D92534" stroke="white" stroke-width="2"/>
-                <text x="${c.x}" y="${c.y - 9}" text-anchor="middle" font-size="9" font-weight="800" fill="#1F2937">${c.rm.toFixed(1)}kg</text>
-                <text x="${c.x}" y="${H - 6}" text-anchor="middle" font-size="9" font-weight="600" fill="#6B7280">${c.date}</text>
-              `).join('')}
-            </svg>`;
-        }
+        const selectedKey = ui.histSelectedDate || (setPts.length ? setPts[setPts.length - 1].dateKey : null);
 
         bodyHtml = `
-          <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70 space-y-3">
-            <div>
-              <label class="text-[11px] font-bold text-gray-500 block mb-1">分析する種目を選択（推定1RM推移）</label>
-              <select onchange="setHistGraphEx(this.value)" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-extrabold text-gray-800">
-                ${exList.length ? exList.map(n => `<option value="${n}" ${n === ui.histGraphEx ? 'selected' : ''}>${n}</option>`).join('') : '<option>記録なし</option>'}
-              </select>
-            </div>
-            <div class="bg-gray-50/70 rounded-2xl p-2 border border-gray-100">
-              ${svgChart}
-            </div>
+          <div class="space-y-3.5">
+            ${buildHistoryMetricChartSVG('総負荷量', volPts, 'kg', 1, 0, selectedKey)}
+            ${buildHistoryMetricChartSVG('最大RM', rmPts, 'kg', 2, 1, selectedKey)}
+            ${buildHistoryMetricChartSVG('セット数', setPts, 'sets', 1, 1, selectedKey)}
+            ${buildHistoryMetricChartSVG('最大重量', wtPts, 'kg', 1, 1, selectedKey)}
           </div>`;
       }
 
@@ -2033,7 +2153,8 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
         </div>`;
     }
 
-    function setHistBodyPart(pt) { ui.histBodyPart = pt; renderApp(); }
+    function selectHistGraphDate(dateKey) { ui.histSelectedDate = dateKey; renderApp(); }
+    function setHistBodyPart(pt) { ui.histBodyPart = pt; ui.histSelectedDate = null; renderApp(); }
     function setHistMode(m) { ui.histMode = m; renderApp(); }
     function setHistGraphEx(name) { ui.histGraphEx = name; renderApp(); }
     function shiftHistMonth(delta) {
@@ -2042,7 +2163,6 @@ if (sp.id === 1 && stage !== 'egg') return renderCustomMonster01(stage, size, fi
       if (ui.histMonth > 11) { ui.histMonth = 0; ui.histYear++; }
       renderApp();
     }
-
     // =========================================================================
     // 8. UI RENDERING — BODY COMPOSITION TAB (体組成)
     // =========================================================================
